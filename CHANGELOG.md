@@ -31,7 +31,7 @@ First public release.
 - AURA One example scene (`examples/launch.json`): 1280×720, 30 fps, 8 seconds, 18 entities, 4 overlays, 13 tracks, 10 materials.
 - Static live demo in `docs/` with a landing page, tabbed product demo, seven interactive pages, a Three.js learning lab with voice narration, and a quiz.
 - Research and verification report (`REPORT.md`) with measured results and reproduction steps.
-- CI workflow, issue and pull request templates, contribution guide, security policy, code of conduct, and citation metadata.
+- Issue and pull request templates, contribution guide, security policy, code of conduct, and citation metadata.
 
 ### Verified
 
