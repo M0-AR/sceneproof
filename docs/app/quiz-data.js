@@ -1,0 +1,90 @@
+window.SceneProofQuiz = {
+  questions: [
+  {
+    level: "Beginner",
+    title: "What does a SceneProof scene describe?",
+    options: [
+      "A declarative JSON timeline",
+      "A JavaScript plugin bundle",
+      "A compiled GLSL shader",
+      "A Figma design file",
+    ],
+    answer: 0,
+    explanation: "A scene is strict JSON: canvas, fps, duration, camera, materials, entities, overlays, and tracks. There is no arbitrary scene JavaScript.",
+  },
+  {
+    level: "Beginner",
+    title: "Which command samples overlays and entities in a real browser?",
+    options: ["validate", "check --strict", "schema", "preview"],
+    answer: 1,
+    explanation: "check mounts the scene in headless Chromium and samples the timeline. Strict mode turns any warning into a failure before a single frame is rendered.",
+  },
+  {
+    level: "Beginner",
+    title: "In strict mode, what must be true before frames render?",
+    options: [
+      "The first frame is exported",
+      "A discrete GPU is present",
+      "Zero runtime warnings",
+      "FFmpeg is already encoding",
+    ],
+    answer: 2,
+    explanation: "Strict mode gates rendering on the runtime check. Safe margins, overlay collisions, and offscreen entities must all pass first.",
+  },
+  {
+    level: "Intermediate",
+    title: "What does a completed render write?",
+    options: [
+      "Only an MP4",
+      "An MP4, a six-frame proof sheet, and a JSON report",
+      "A PNG sequence and nothing else",
+      "A PDF contact sheet",
+    ],
+    answer: 1,
+    explanation: "Every video ships with a six-frame proof sheet and a machine-readable report containing the scene summary, environment, checks, and hashes.",
+  },
+  {
+    level: "Intermediate",
+    title: "How does an agent discover the scene contract?",
+    options: [
+      "It reads a screenshot",
+      "It calls get_schema over MCP",
+      "It guesses until validation passes",
+      "It opens the browser inspector",
+    ],
+    answer: 1,
+    explanation: "The MCP server exposes get_schema, which returns the draft 2020-12 JSON Schema. Agents then call validate_scene before rendering.",
+  },
+  {
+    level: "Intermediate",
+    title: "Which encode target does the pipeline use?",
+    options: ["VP9 webm", "H.264 yuv420p", "ProRes 4444", "GIF89a"],
+    answer: 1,
+    explanation: "Output is H.264 with yuv420p and faststart, encoded by system FFmpeg. That plays everywhere without a plugin.",
+  },
+  {
+    level: "Pro",
+    title: "A scene references a GLB model. What must the caller supply?",
+    options: [
+      "A base64 copy inside the JSON",
+      "An assetDir inside the server working directory",
+      "A public CDN URL",
+      "Nothing — models are inlined",
+    ],
+    answer: 1,
+    explanation: "Model paths resolve against assetDir, and that directory is checked with symlink protection so a scene cannot escape the working directory.",
+  },
+  {
+    level: "Pro",
+    title: "What makes a render repeatable across machines?",
+    options: [
+      "Pinned browser, fonts, and FFmpeg build",
+      "A faster GPU",
+      "Random seeds stored in the scene",
+      "Rendering at a higher resolution",
+    ],
+    answer: 0,
+    explanation: "Byte-identical output is only expected when the browser, driver, fonts, and FFmpeg build are pinned. SceneProof pins software WebGL for exactly this reason.",
+  },
+],
+};

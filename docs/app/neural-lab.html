@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neural Launch Lab — SceneProof live demo</title>
+  <meta name="description" content="Play the SceneProof Neural Launch Lab: a real Three.js network that grows as you answer beginner-to-pro questions about scenes, checks, renders, and MCP.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css?v=7">
+</head>
+<body>
+  <header class="app-nav">
+    <div class="app-nav-left">
+      <a class="app-brand" href="../preview.html" target="_top"><img src="../assets/logo.svg" alt=""> Scene<span>Proof</span></a>
+      <div class="crumb"><span>Live product</span><b>Neural Launch Lab</b></div>
+    </div>
+    <div class="app-nav-right">
+      <span class="app-pill" id="lab-status">WebGL scene ready</span>
+      <a class="app-link" href="../preview.html" target="_top">Back to overview</a>
+      <a class="app-link solid" href="quiz.html">Quick quiz</a>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="app-heading">
+      <div>
+        <h1>Neural Launch Lab</h1>
+        <p>A real Three.js network that grows one concept at a time. Answer correctly and new nodes join the graph; answer wrong and the lab explains the idea before you move on.</p>
+      </div>
+      <div class="app-heading-actions">
+        <button class="btn-app" type="button" id="narration-toggle" aria-pressed="true">Narration on</button>
+        <button class="btn-app primary" type="button" id="quiz-restart">Restart lab</button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div>
+        <section class="lab-stage-wrap" aria-label="Interactive 3D neural network">
+          <div id="lab-stage" class="lab-stage"></div>
+          <div class="lab-hud-top">
+            <span class="badge" id="lab-level">Beginner</span>
+            <span class="badge" id="lab-nodes">10 nodes</span>
+            <span class="badge" id="lab-edges">21 edges</span>
+          </div>
+          <div class="lab-hud-bottom">
+            <span>Drag to orbit · scroll to zoom</span>
+            <span class="lab-legend"><i class="dot cyan"></i>scene <i class="dot violet"></i>runtime <i class="dot pink"></i>render <i class="dot lime"></i>proof</span>
+          </div>
+          <div class="lab-fallback" id="lab-fallback" hidden>
+            <strong>WebGL is not available in this browser.</strong>
+            <p>The quiz still works. Open this page in a WebGL-capable browser to see the network.</p>
+          </div>
+        </section>
+
+        <section class="panel lab-map">
+          <div class="panel-head"><h2>How the lab maps to SceneProof</h2><span class="hint">real concepts, real pipeline</span></div>
+          <div class="panel-body lab-map-grid">
+            <div><span class="mini-label">Nodes and edges</span><p>Each node is a scene concept — canvas, camera, entity, overlay, track. Each edge is a dependency the validator follows.</p></div>
+            <div><span class="mini-label">Growth</span><p>A correct answer adds a node and its edges, the same way a scene gains entities and tracks as it grows.</p></div>
+            <div><span class="mini-label">Narration</span><p>Every answer is spoken with the Web Speech API and printed in the feedback panel, so the lab works with sound off.</p></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel lab-quiz">
+        <div class="panel-head"><h2>Launch sequence</h2><span class="hint" id="quiz-progress-label">Question 1 / 8</span></div>
+        <div class="lab-progress" aria-hidden="true"><i id="quiz-progress"></i></div>
+        <div class="panel-body">
+          <div class="lab-score-row">
+            <span>Score</span><strong id="quiz-score">0</strong>
+            <span>Correct</span><strong id="quiz-streak">0 / 8</strong>
+          </div>
+          <h3 id="question-title">Loading question…</h3>
+          <div id="question-options" class="lab-options"></div>
+          <div id="quiz-feedback" class="lab-feedback" role="status" aria-live="polite" hidden></div>
+          <div class="lab-actions">
+            <button class="btn-app primary" type="button" id="quiz-next" hidden>Next question</button>
+          </div>
+          <div class="mini-label">Lab telemetry</div>
+          <div class="config-grid">
+            <div class="kv"><small>Level</small><strong id="meta-level">Beginner</strong></div>
+            <div class="kv"><small>Nodes</small><strong id="meta-nodes">10</strong></div>
+            <div class="kv"><small>Edges</small><strong id="meta-edges">21</strong></div>
+            <div class="kv"><small>Renderer</small><strong>Three 187</strong></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script type="module" src="neural-lab.js"></script>
+</body>
+</html>

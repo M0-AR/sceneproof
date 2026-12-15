@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proof — SceneProof live demo</title>
+  <meta name="description" content="The proof sheet, render report, and hashes behind SceneProof's 8-second AURA One launch video.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css?v=7">
+</head>
+<body data-page="proof">
+  <header class="app-nav">
+    <div class="app-nav-left">
+      <a class="app-brand" href="../preview.html" target="_top"><img src="../assets/logo.svg" alt=""> Scene<span>Proof</span></a>
+      <div class="crumb"><span>Live product</span><b>Proof</b></div>
+    </div>
+    <div class="app-nav-right">
+      <span class="app-pill" id="proof-status">Loading report…</span>
+      <a class="app-link" href="../preview.html" target="_top">Back to overview</a>
+      <a class="app-link solid" href="check.html">View check</a>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="app-heading">
+      <div>
+        <h1>Proof sheet</h1>
+        <p>Six frames pulled from the rendered 8-second launch video. Every frame is a real render, not a mockup. The sheet plus the report and hashes are the receipt.</p>
+      </div>
+      <div class="app-heading-actions">
+        <a class="app-link solid" href="../assets/launch.mp4" download>Download MP4</a>
+        <a class="app-link" href="../assets/launch.proof.png" download>Download sheet</a>
+      </div>
+    </section>
+
+    <div class="proof-layout">
+      <div>
+        <section class="proof-viewer" id="proof-viewer">
+          <div class="proof-crop" id="proof-crop" role="img" aria-label="Proof sheet frame 3, rendered at 3.20 seconds" style="background-position:100% 0%"></div>
+          <div class="proof-meta">
+            <div><span>Frame</span><b id="frame-index">3 / 6</b></div>
+            <div><span>Sample</span><b id="frame-sample">96</b></div>
+            <div><span>Time</span><b id="frame-time">3.20s</b></div>
+            <div><span>Source</span><b>1920 × 720 sheet</b></div>
+          </div>
+        </section>
+
+        <div class="frame-strip" id="frame-strip" role="group" aria-label="Proof sheet frames">
+          <button class="frame-thumb" type="button" data-frame="0" aria-pressed="false" aria-label="Show frame 1 at 0.00 seconds"><span class="frame-crop" style="background-position:0% 0%"></span><b>0.00s</b></button>
+          <button class="frame-thumb" type="button" data-frame="1" aria-pressed="false" aria-label="Show frame 2 at 1.60 seconds"><span class="frame-crop" style="background-position:50% 0%"></span><b>1.60s</b></button>
+          <button class="frame-thumb" type="button" data-frame="2" aria-pressed="true" aria-label="Show frame 3 at 3.20 seconds"><span class="frame-crop" style="background-position:100% 0%"></span><b>3.20s</b></button>
+          <button class="frame-thumb" type="button" data-frame="3" aria-pressed="false" aria-label="Show frame 4 at 4.77 seconds"><span class="frame-crop" style="background-position:0% 100%"></span><b>4.77s</b></button>
+          <button class="frame-thumb" type="button" data-frame="4" aria-pressed="false" aria-label="Show frame 5 at 6.37 seconds"><span class="frame-crop" style="background-position:50% 100%"></span><b>6.37s</b></button>
+          <button class="frame-thumb" type="button" data-frame="5" aria-pressed="false" aria-label="Show frame 6 at 7.97 seconds"><span class="frame-crop" style="background-position:100% 100%"></span><b>7.97s</b></button>
+        </div>
+        <p class="proof-frame-note"><span>Proof sheet: 6 tiles, 1920 × 720</span><span>Source video: 1280 × 720, H.264, yuv420p</span><span>30 fps, 240 frames</span></p>
+
+        <section class="proof-video">
+          <div class="mini-label">The actual video</div>
+          <video controls preload="metadata" poster="../assets/aura-still.png" src="../assets/launch.mp4"></video>
+          <div class="proof-video-foot">
+            <span>Encoded from 240 rendered frames</span>
+            <a href="../assets/launch.mp4" download>Download MP4</a>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel proof-report">
+        <div class="panel-head"><h2>Render report</h2><span id="report-status">Verified</span></div>
+        <div class="proof-stats">
+          <div><span>Duration</span><b>8.00s</b></div>
+          <div><span>Frames</span><b>240</b></div>
+          <div><span>Frame rate</span><b>30 fps</b></div>
+          <div><span>Resolution</span><b>1280 × 720</b></div>
+          <div><span>Video size</span><b id="video-size">—</b></div>
+          <div><span>Warnings</span><b>0</b></div>
+        </div>
+
+        <div class="mini-label">Hashes</div>
+        <div class="hash-table">
+          <div class="hash-table-row">
+            <span>Video</span>
+            <code id="video-hash">—</code>
+            <button type="button" data-copy-value="" data-copy-label="Video hash" aria-label="Copy video hash">Copy</button>
+          </div>
+          <div class="hash-table-row">
+            <span>Proof sheet</span>
+            <code id="proof-hash">—</code>
+            <button type="button" data-copy-value="" data-copy-label="Proof sheet hash" aria-label="Copy proof sheet hash">Copy</button>
+          </div>
+          <div class="hash-table-row">
+            <span>Scene JSON</span>
+            <code id="scene-hash">—</code>
+            <button type="button" data-copy-value="" data-copy-label="Scene hash" aria-label="Copy scene hash">Copy</button>
+          </div>
+        </div>
+
+        <div class="mini-label">Render recipe</div>
+        <pre class="code-block" id="render-recipe">Loading…</pre>
+
+        <div class="mini-label">Files</div>
+        <div class="proof-files">
+          <a href="../assets/launch.report.json" target="_blank" rel="noopener"><span>launch.report.json</span><em>report ↗</em></a>
+          <a href="../assets/check.json" target="_blank" rel="noopener"><span>check.json</span><em>runtime check ↗</em></a>
+          <a href="../assets/launch.proof.png" target="_blank" rel="noopener"><span>launch.proof.png</span><em>proof sheet ↗</em></a>
+          <a href="../assets/launch.mp4" target="_blank" rel="noopener"><span>launch.mp4</span><em>video ↗</em></a>
+        </div>
+
+        <div class="panel-foot">
+          <a class="app-link" href="check.html">See the check</a>
+          <a class="app-link" href="studio.html">Open studio</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+  <script src="proof.js"></script>
+</body>
+</html>

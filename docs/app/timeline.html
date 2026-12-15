@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timeline — SceneProof live demo</title>
+  <meta name="description" content="Explore the real SceneProof timeline: tracks, keyframes, interpolation, and frame-accurate playback for the AURA One launch scene.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css?v=7">
+</head>
+<body>
+  <header class="app-nav">
+    <div class="app-nav-left">
+      <a class="app-brand" href="../preview.html" target="_top"><img src="../assets/logo.svg" alt=""> Scene<span>Proof</span></a>
+      <div class="crumb"><span>Live product</span><b>Timeline</b></div>
+    </div>
+    <div class="app-nav-right">
+      <span class="app-pill" id="timeline-status">13 tracks loaded</span>
+      <a class="app-link" href="../preview.html" target="_top">Back to overview</a>
+      <a class="app-link solid" href="proof.html">View proof</a>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="app-heading">
+      <div>
+        <h1>Timeline</h1>
+        <p>The real AURA One scene graph: 13 tracks, 44 keys, and an 8-second launch film. Scrub, inspect, and follow every animated property.</p>
+      </div>
+      <div class="app-heading-actions">
+        <a class="btn-app" href="../assets/launch.json" target="_blank" rel="noopener">Open scene JSON</a>
+        <a class="btn-app primary" href="../assets/launch.mp4" target="_blank" rel="noopener">Watch render</a>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <aside class="panel">
+        <div class="panel-head"><h2>Scene</h2><span class="badge ok">Valid</span></div>
+        <div class="panel-body">
+          <div class="selection-box">
+            <strong id="scene-title">AURA One</strong>
+            <span id="scene-meta">1280 × 720 · 8s · 30 fps</span>
+          </div>
+          <div class="section-label">Playback</div>
+          <div class="field">
+            <label for="speed">Speed</label>
+            <select id="speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+          <div class="toggle-row"><span>Loop playback</span><button class="switch" type="button" id="loop-switch" aria-pressed="true" aria-label="Toggle loop playback"></button></div>
+          <div class="section-label">Scene summary</div>
+          <div class="config-grid">
+            <div class="kv"><small>Entities</small><strong id="stat-entities">18</strong></div>
+            <div class="kv"><small>Materials</small><strong id="stat-materials">10</strong></div>
+            <div class="kv"><small>Overlays</small><strong id="stat-overlays">4</strong></div>
+            <div class="kv"><small>Tracks</small><strong id="stat-tracks">13</strong></div>
+            <div class="kv"><small>Keys</small><strong id="stat-keys">33</strong></div>
+            <div class="kv"><small>Frames</small><strong id="stat-frames">240</strong></div>
+          </div>
+          <div class="section-label">Targets</div>
+          <div class="entity-list" id="target-list"></div>
+        </div>
+      </aside>
+
+      <section class="panel timeline-board" aria-label="Scene timeline editor">
+        <div class="timeline-toolbar">
+          <div class="left">
+            <button class="btn-app icon" type="button" id="play" aria-label="Play timeline">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" id="play-icon"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <span id="time-label">00:00.0 / 00:08.0</span>
+          </div>
+          <div class="right">
+            <span class="badge" id="frame-label">Frame 0</span>
+            <button class="btn-app" type="button" id="go-start">Start</button>
+            <button class="btn-app" type="button" id="go-end">End</button>
+          </div>
+        </div>
+        <div class="timeline-editor" id="timeline-editor">
+          <div class="timeline-ruler" id="ruler">
+            <span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span><span>6s</span><span>7s</span><span>8s</span>
+          </div>
+          <div class="timeline-rows" id="timeline-rows"></div>
+          <div class="playhead" id="playhead" style="left:160px"></div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-head"><h2>Key inspector</h2><span class="hint" id="key-count">Select a key</span></div>
+        <div class="panel-body">
+          <div class="selection-box">
+            <strong id="selected-track">aura.position</strong>
+            <span id="selected-time">keyframe 0 · 0.00s</span>
+          </div>
+          <div class="section-label">Value</div>
+          <div class="config-grid" id="value-grid">
+            <div class="kv"><small>X</small><strong>1.15</strong></div>
+            <div class="kv"><small>Y</small><strong>0</strong></div>
+            <div class="kv"><small>Z</small><strong>0</strong></div>
+            <div class="kv"><small>Easing</small><strong>smooth</strong></div>
+          </div>
+          <div class="section-label">Curve</div>
+          <div class="curve-card panel" id="curve-card">
+            <svg viewBox="0 0 260 170" role="img" aria-label="Selected track curve">
+              <defs>
+                <linearGradient id="curveGradient" x1="0" x2="1">
+                  <stop offset="0" stop-color="#61e7ff"/>
+                  <stop offset="1" stop-color="#9584ff"/>
+                </linearGradient>
+              </defs>
+              <g id="curve-grid"></g>
+              <path id="curve-path" class="curve-line" d=""></path>
+              <g id="curve-keys"></g>
+            </svg>
+          </div>
+          <div class="section-label">Track keys</div>
+          <div class="entity-list" id="key-list"></div>
+          <div class="section-label">Source</div>
+          <div class="hash-table">
+            <div class="hash-table-row"><span>Scene</span><code id="scene-file">launch.json</code><button type="button" data-copy-value="launch.json" aria-label="Copy scene filename">⧉</button></div>
+            <div class="hash-table-row"><span>Duration</span><code>8.00 seconds</code></div>
+            <div class="hash-table-row"><span>Rate</span><code>30 fps · 240 frames</code></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script type="module" src="timeline.js"></script>
+</body>
+</html>

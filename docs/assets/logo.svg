@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SceneProof logo">
+  <defs>
+    <linearGradient id="g" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#61e7ff"/>
+      <stop offset=".48" stop-color="#9584ff"/>
+      <stop offset="1" stop-color="#ff7ac2"/>
+    </linearGradient>
+    <linearGradient id="h" x1="20" y1="18" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".38"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="#080c14"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" fill="none" stroke="url(#g)" stroke-opacity=".55" stroke-width="1.5"/>
+  <path d="M32 12.5 51 23v18L32 51.5 13 41V23l19-10.5Z" fill="none" stroke="url(#g)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M32 12.5v39M13 23l19 10.5L51 23M13 41l19-7.5L51 41" fill="none" stroke="url(#h)" stroke-width="1.5" stroke-linejoin="round" stroke-opacity=".8"/>
+  <circle cx="32" cy="33.5" r="3.2" fill="#fff"/>
+  <circle cx="32" cy="33.5" r="6.4" fill="none" stroke="#61e7ff" stroke-opacity=".55"/>
+</svg>

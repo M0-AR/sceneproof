@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "phase": "runtime",
+  "file": "/home/md/src/sceneproof/examples/launch.json",
+  "strict": true,
+  "samples": 33,
+  "summary": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "duration": 8,
+    "frames": 240,
+    "entities": 18,
+    "overlays": 4,
+    "tracks": 13,
+    "materials": 10
+  },
+  "warnings": [],
+  "environment": {
+    "sceneproof": "0.1.0",
+    "node": "v24.15.0",
+    "platform": "linux",
+    "arch": "x64",
+    "playwright": "1.66.0",
+    "browser": "160.0.8195.19",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+    "runtime": {
+      "three": "187",
+      "width": 1280,
+      "height": 720,
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "maxTextureSize": 8192
+    }
+  }
+}

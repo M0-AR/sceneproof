@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick quiz — SceneProof live demo</title>
+  <meta name="description" content="Eight beginner-to-pro questions on declarative scenes, validation, headless checking, deterministic renders, and provenance. Real SceneProof concepts, no login.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css?v=7">
+</head>
+<body>
+  <header class="app-nav">
+    <div class="app-nav-left">
+      <a class="app-brand" href="../preview.html" target="_top"><img src="../assets/logo.svg" alt=""> Scene<span>Proof</span></a>
+      <div class="crumb"><span>Live product</span><b>Quick quiz</b></div>
+    </div>
+    <div class="app-nav-right">
+      <span class="app-pill" id="quiz-status">8 questions · 3 levels</span>
+      <a class="app-link" href="../preview.html" target="_top">Back to overview</a>
+      <a class="app-link solid" href="neural-lab.html">Play the 3D lab</a>
+    </div>
+  </header>
+
+  <main class="quiz-page">
+    <div class="quiz-hero">
+      <div class="kicker">Beginner → Pro</div>
+      <h1>Do you know the pipeline?</h1>
+      <p>Eight questions on scenes, validation, headless checks, and deterministic proof. Answer with the mouse or keys 1–4. Every explanation is real SceneProof behavior.</p>
+    </div>
+
+    <section class="quiz-shell" aria-label="SceneProof quick quiz">
+      <div class="quiz-top">
+        <div class="left">
+          <span id="quiz-count">Question 1 / 8</span>
+          <span class="quiz-level active" id="quiz-level">Beginner</span>
+        </div>
+        <div class="right">
+          <span class="quiz-level" id="quiz-score">0 correct</span>
+        </div>
+      </div>
+      <div class="quiz-progress-bar"><i id="quiz-progress"></i></div>
+
+      <div class="quiz-body" id="quiz-body">
+        <h2 class="quiz-question" id="quiz-question">Loading question…</h2>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-explain" id="quiz-explain" hidden></div>
+        <div class="quiz-actions">
+          <span class="score">Score <b id="quiz-score-inline">0</b> / 8</span>
+          <button class="btn-app primary" type="button" id="quiz-next" hidden>Next question</button>
+        </div>
+      </div>
+
+      <div class="quiz-result" id="quiz-result" hidden>
+        <div class="result-ring" id="result-ring"><strong id="result-score">0</strong><span>of 8</span></div>
+        <h2 id="result-title">Launch ready</h2>
+        <p id="result-copy"></p>
+        <div class="result-actions">
+          <button class="btn-app primary" type="button" id="result-retry">Try again</button>
+          <a class="btn-app" href="neural-lab.html">Play the 3D lab</a>
+          <a class="btn-app" href="../preview.html" target="_top">Back to overview</a>
+        </div>
+        <div class="quiz-review" id="quiz-review" hidden>
+          <h3>Review</h3>
+          <ol id="quiz-review-list"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="quiz-data.js"></script>
+  <script type="module" src="quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use SceneProof in your work, please cite it as below."
+title: "SceneProof"
+abstract: "A local-first, proof-oriented 3D motion renderer that turns a strict JSON scene into a validated, browser-checked PNG still or H.264 MP4 with a proof sheet, JSON report, and SHA-256 hashes."
+type: software
+authors:
+  - name: "M0-AR"
+version: 0.1.0
+date-released: "2026-12-15"
+license: MIT
+repository-code: "https://github.com/M0-AR/sceneproof"
+url: "https://m0-ar.github.io/sceneproof/"
+keywords:
+  - 3d
+  - motion-graphics
+  - video-rendering
+  - threejs
+  - model-context-protocol
+  - agents
+  - verification

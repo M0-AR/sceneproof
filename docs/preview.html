@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SceneProof — Agent-native 3D, with proof</title>
+  <meta name="description" content="SceneProof turns a strict JSON scene into a verified PNG still or H.264 MP4, with browser checks, a six-frame proof sheet, and an MCP server for agents. Explore the real product in this live demo.">
+  <meta property="og:title" content="SceneProof — Agent-native 3D, with proof">
+  <meta property="og:description" content="Strict scenes, browser checks, deterministic renders, and a proof sheet for every video. Explore the real product live.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://m0-ar.github.io/sceneproof/">
+  <meta property="og:image" content="https://m0-ar.github.io/sceneproof/media/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SceneProof — Agent-native 3D, with proof">
+  <meta name="twitter:description" content="Strict scenes, browser checks, deterministic renders, and a proof sheet for every video.">
+  <meta name="twitter:image" content="https://m0-ar.github.io/sceneproof/media/og.png">
+  <meta name="theme-color" content="#05070c">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-nav" id="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="preview.html" aria-label="SceneProof home">
+        <img src="assets/logo.svg" alt="">
+        <span>Scene<span>Proof</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#demo">Live demo</a>
+        <a href="#product">Product</a>
+        <a href="#how">How it works</a>
+        <a href="#proof">Proof</a>
+        <a href="#learn">Learn</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-small" href="https://github.com/M0-AR/sceneproof" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-small" href="https://github.com/M0-AR/sceneproof#readme" target="_blank" rel="noopener">Read the README</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-label="SceneProof overview">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Agent-native 3D · verified output</div>
+        <h1>Scenes in.<br><span class="gradient-text">Proof out.</span></h1>
+        <p class="hero-lede">SceneProof turns one strict JSON file into a verified still or MP4. The scene is checked in a real browser, rendered with software WebGL, and shipped with a six-frame proof sheet and a machine-readable report. <strong>Every page below is the actual product</strong>, running in your browser.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#demo">Launch the live demo <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="https://github.com/M0-AR/sceneproof" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
+        <ul class="hero-proof" aria-label="Verified facts">
+          <li>Strict versioned schema</li>
+          <li>33-sample browser check</li>
+          <li>0 runtime warnings</li>
+          <li>SHA-256 provenance</li>
+        </ul>
+      </div>
+
+      <div class="hero-stage">
+        <div class="stage-shell">
+          <div class="stage-orbit" aria-hidden="true"></div>
+          <div id="hero-stage" role="img" aria-label="The AURA One launch scene, rendered live by the SceneProof runtime"></div>
+          <div class="stage-topline">
+            <span class="stage-pill"><span class="dot" aria-hidden="true"></span> Real runtime · WebGL</span>
+            <span class="stage-pill">8s loop · 30 fps</span>
+          </div>
+          <div class="stage-bottom">
+            <div class="stage-caption">
+              <small>AURA One launch · examples/launch.json</small>
+              <strong>The shipped example scene, playing now.</strong>
+            </div>
+            <span class="stage-live">Live render</span>
+          </div>
+          <div class="stage-note" aria-label="Strict check result">
+            <small>Strict check</small>
+            <strong>33 samples</strong>
+            <span>0 warnings</span>
+            <div class="stage-mini-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="logo-strip">
+      <div class="wrap logo-strip-inner">
+        <span class="logo-strip-label">The stack behind every frame</span>
+        <div class="logo-strip-track" aria-label="Technologies used">
+          <span>Three.js</span><span>Playwright</span><span>Chromium</span><span>FFmpeg</span><span>MCP</span><span>Node.js</span><span>TypeScript</span><span>Zod</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section live-demo wrap" id="demo">
+      <div class="section-head center reveal">
+        <div class="kicker">Live, not a mockup</div>
+        <h2 class="section-title">Seven real pages. <span class="soft">One active iframe.</span></h2>
+        <p class="section-lede">Pick a tab, then launch it. The frame loads that exact page from <code>/docs/app</code> on demand, so nothing below is a recording. Switching tabs unloads the previous page and keeps only one running.</p>
+      </div>
+
+      <div class="demo-board reveal">
+        <div class="demo-board-head">
+          <div>
+            <h2>Open the product</h2>
+            <p>Every tab is served from this repository. No login, no backend, no tracking.</p>
+          </div>
+          <span class="live-badge">Served from this repo</span>
+        </div>
+
+        <div class="demo-tabs" role="tablist" aria-label="Live product pages">
+          <button class="demo-tab" id="demo-tab-studio" role="tab" aria-selected="true" aria-controls="demo-panel" tabindex="0" data-page="studio" data-src="app/studio.html" data-poster="assets/posters/studio.png" data-caption="Move the playhead, switch shots, inspect the graph, and export the live frame."><span class="tab-dot" aria-hidden="true"></span>Studio</button>
+          <button class="demo-tab" id="demo-tab-timeline" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="timeline" data-src="app/timeline.html" data-poster="assets/posters/timeline.png" data-caption="Scrub all 13 tracks and 44 keys from the shipped eight-second scene."><span class="tab-dot" aria-hidden="true"></span>Timeline</button>
+          <button class="demo-tab" id="demo-tab-check" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="check" data-src="app/check.html" data-poster="assets/posters/check.png" data-caption="Run the real 33-sample strict check: safe margins, collisions, zero warnings."><span class="tab-dot" aria-hidden="true"></span>Check</button>
+          <button class="demo-tab" id="demo-tab-proof" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="proof" data-src="app/proof.html" data-poster="assets/posters/proof.png" data-caption="Crop the six-frame proof sheet, play the MP4, and compare real SHA-256 hashes."><span class="tab-dot" aria-hidden="true"></span>Proof</button>
+          <button class="demo-tab" id="demo-tab-mcp" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="mcp" data-src="app/mcp.html" data-poster="assets/posters/mcp.png" data-caption="Replay a captured MCP session and view the still it actually rendered."><span class="tab-dot" aria-hidden="true"></span>MCP</button>
+          <button class="demo-tab" id="demo-tab-lab" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="lab" data-src="app/neural-lab.html" data-poster="assets/posters/neural-lab.png" data-caption="Answer a question and a real Three.js network grows with the concepts you learn."><span class="tab-dot" aria-hidden="true"></span>3D Lab</button>
+          <button class="demo-tab" id="demo-tab-quiz" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="quiz" data-src="app/quiz.html" data-poster="assets/posters/quiz.png" data-caption="Eight questions from beginner to pro, with an explanation after every answer."><span class="tab-dot" aria-hidden="true"></span>Quiz</button>
+        </div>
+
+        <div class="demo-stage">
+          <div class="browser">
+            <div class="browser-chrome">
+              <div class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="browser-url">
+                <span class="lock" aria-hidden="true">&#128274;</span>
+                <span class="url-path" id="demo-url-path">m0-ar.github.io/sceneproof/app/studio.html</span>
+              </div>
+              <span class="browser-mode" id="demo-mode">Poster</span>
+            </div>
+            <div class="demo-viewport" id="demo-panel" role="tabpanel" aria-labelledby="demo-tab-studio">
+              <button class="demo-poster" id="demo-poster" type="button" aria-label="Launch the Studio page in the live demo">
+                <img id="demo-poster-img" src="assets/posters/studio.png" alt="Screenshot of the SceneProof Studio page showing the live AURA One scene, playback controls, and inspector" width="1280" height="720">
+                <span class="poster-content">
+                  <span class="play-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+                  <strong>Launch interactive demo</strong>
+                  <span id="demo-poster-hint">Loads the real Studio page in this frame.</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-controls">
+          <p class="demo-caption" id="demo-caption"><strong>Studio.</strong> Move the playhead, switch shots, inspect the graph, and export the live frame.</p>
+          <div class="demo-control-actions">
+            <button class="btn btn-primary btn-small" type="button" id="demo-launch">Launch interactive demo</button>
+            <a class="btn btn-ghost btn-small" id="demo-open" href="app/studio.html" target="_blank" rel="noopener">Open full screen <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <div class="demo-foot">
+          <span>Only the active page is loaded. Switching tabs unloads the previous one.</span>
+          <a href="#pages">Browse all pages <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="product">
+      <div class="section-head reveal">
+        <div class="kicker">The product</div>
+        <h2 class="section-title">One scene. <span class="soft">Five guarantees.</span></h2>
+        <p class="section-lede">SceneProof is deliberately smaller than a motion-design suite. It does one job end to end: turn an inspectable scene into output you can verify.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card card-7 reveal">
+          <div class="card-pad">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div>
+            <span class="card-tag">Schema <b>strict</b></span>
+            <h3>One versioned JSON contract</h3>
+            <p>Canvas, frame rate, duration, camera, materials, entities, overlays, and tracks. Unknown fields fail validation. There is no arbitrary scene JavaScript to audit or execute.</p>
+          </div>
+        </article>
+        <article class="card card-5 reveal">
+          <div class="card-pad">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <span class="card-tag">Runtime check <b>33 samples</b></span>
+            <h3>See problems before pixels</h3>
+            <p>The scene mounts in headless Chromium and is sampled across the timeline. Off-screen entities, unsafe overlays, and collisions are reported with frames and time ranges.</p>
+          </div>
+        </article>
+        <article class="card card-4 reveal">
+          <div class="card-pad">
+            <span class="card-tag">Still <b>PNG</b></span>
+            <h3>Same frame twice</h3>
+            <p>Software WebGL through SwiftShader, explicit even dimensions, and no GPU requirement. One time value in, one PNG out.</p>
+          </div>
+        </article>
+        <article class="card card-4 reveal">
+          <div class="card-pad">
+            <span class="card-tag">Video <b>H.264</b></span>
+            <h3>Plays everywhere</h3>
+            <p>Frames are rendered from the timeline and encoded with FFmpeg: libx264, yuv420p, +faststart, no audio.</p>
+          </div>
+        </article>
+        <article class="card card-4 reveal">
+          <div class="card-pad">
+            <span class="card-tag">Proof <b>SHA-256</b></span>
+            <h3>Six frames and a report</h3>
+            <p>Every video ships with a proof sheet and JSON report covering the environment, checks, hashes, and output metadata.</p>
+          </div>
+        </article>
+        <article class="card card-6 reveal">
+          <div class="card-pad">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v12H5z"/><path d="M8 10l2 2-2 2M12 14h4"/></svg></div>
+            <span class="card-tag">CLI <b>four commands</b></span>
+            <h3>Validate, check, still, render</h3>
+            <p>Every command takes a scene path and supports JSON output. <code>--strict</code> turns runtime warnings into a failure before frames are written.</p>
+          </div>
+        </article>
+        <article class="card card-6 reveal">
+          <div class="card-pad">
+            <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div>
+            <span class="card-tag">MCP <b>stdio server</b></span>
+            <h3>An agent can drive it</h3>
+            <p>Exposes <code>get_schema</code>, <code>validate_scene</code>, <code>check_scene</code>, <code>render_still</code>, and <code>render_video</code> over the Model Context Protocol.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-tight wrap" id="how">
+      <div class="section-head reveal">
+        <div class="kicker">How it works</div>
+        <h2 class="section-title">From file to proof <span class="soft">in five steps.</span></h2>
+        <p class="section-lede">The same pipeline runs locally and over MCP. Nothing is uploaded, and the scene stays the source of truth.</p>
+      </div>
+      <div class="workflow reveal">
+        <div class="workflow-step">
+          <span class="step-num">01</span>
+          <h3>Write the scene</h3>
+          <p>A single JSON file describes the canvas, 3D content, animated tracks, and text overlays.</p>
+          <span class="step-tag">scene.json</span>
+        </div>
+        <div class="workflow-step">
+          <span class="step-num">02</span>
+          <h3>Validate</h3>
+          <p>The versioned schema and semantic rules reject unknown fields, bad references, and impossible values.</p>
+          <span class="step-tag">0 errors</span>
+        </div>
+        <div class="workflow-step">
+          <span class="step-num">03</span>
+          <h3>Check</h3>
+          <p>The scene mounts in headless Chromium and is sampled for visibility, safe margins, and collisions.</p>
+          <span class="step-tag">33 samples</span>
+        </div>
+        <div class="workflow-step">
+          <span class="step-num">04</span>
+          <h3>Render</h3>
+          <p>PNG stills or an H.264 MP4 are produced frame by frame from the same timeline.</p>
+          <span class="step-tag">H.264</span>
+        </div>
+        <div class="workflow-step">
+          <span class="step-num">05</span>
+          <h3>Prove</h3>
+          <p>A six-frame sheet and JSON report record the environment, checks, and output hashes.</p>
+          <span class="step-tag">SHA-256</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="proof">
+      <div class="section-head reveal">
+        <div class="kicker">Proof, not promises</div>
+        <h2 class="section-title">The output <span class="soft">can be checked.</span></h2>
+        <p class="section-lede">This is the shipped AURA One example: a real eight-second render, its proof sheet, and the hashes from its report.</p>
+      </div>
+      <div class="film-grid reveal">
+        <div class="film-panel card">
+          <div class="film-frame">
+            <video controls muted loop playsinline preload="none" poster="assets/aura-still.png" aria-label="AURA One launch video, eight seconds, rendered by SceneProof">
+              <source src="assets/launch.mp4" type="video/mp4">
+              Your browser cannot play this MP4.
+            </video>
+          </div>
+          <div class="film-caption">
+            <p><strong>launch.mp4</strong> · 8.00 s · 30 fps · 546,556 bytes</p>
+            <a class="btn btn-ghost btn-small" href="app/proof.html">Open the proof page</a>
+          </div>
+        </div>
+        <div class="proof-panel card">
+          <h3>Six frames, one report</h3>
+          <p>The proof sheet samples the render at six points, so a bad frame cannot hide behind a good poster.</p>
+          <div class="proof-image">
+            <img src="assets/launch.proof.png" alt="Six-frame proof sheet from the AURA One render, sampled at 0, 1.6, 3.2, 4.8, 6.4, and 8 seconds" width="1920" height="720" loading="lazy">
+          </div>
+          <div class="hash-row">
+            <div class="hash-line">
+              <span>video</span>
+              <code title="a73cc8dc23bbf090cb5ebf4b5b6dd3a340aaa740f9c9755b72858a82b39b4cd7">a73cc8dc23bbf090cb5ebf4b…</code>
+              <span>verified</span>
+            </div>
+            <div class="hash-line">
+              <span>proof</span>
+              <code title="cabc827cc6c1329c90a4f1e95dd10963f7d9980ba710b8627d3e7f816c50eba8">cabc827cc6c1329c90a4f1e95d…</code>
+              <span>6 frames</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="learn">
+      <div class="section-head reveal">
+        <div class="kicker">Learn by playing</div>
+        <h2 class="section-title">The pipeline, <span class="soft">as a game.</span></h2>
+        <p class="section-lede">Both experiences use the same eight-question bank. The 3D lab is a live Three.js network that grows one concept at a time; the quick quiz is the same knowledge without the orbit controls.</p>
+      </div>
+      <div class="learning-grid reveal">
+        <a class="game-card" href="app/neural-lab.html">
+          <img class="game-preview" src="assets/posters/neural-lab.png" alt="" width="1280" height="720" loading="lazy">
+          <div class="game-copy">
+            <span class="card-tag">WebGL · Voice narration</span>
+            <h3>Neural Launch Lab</h3>
+            <p>Answer a question correctly and a node joins the network. Answer wrong and the lab explains the idea before you continue. Eight questions, beginner to pro.</p>
+            <span class="btn btn-primary btn-small">Play the 3D lab <span class="arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <div class="quiz-card">
+          <div>
+            <div class="quiz-meta">8 questions · 3 levels · instant explanations</div>
+            <h3>Do you know the pipeline?</h3>
+            <p>Declarative scenes, strict checks, headless sampling, and the proof chain. Answer with the mouse or keys 1–4, then review what you missed.</p>
+            <div class="quiz-progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="quiz-bottom">
+            <div class="quiz-levels" aria-label="Difficulty levels"><span class="on">Beginner</span><span>Intermediate</span><span>Pro</span></div>
+            <a class="btn btn-primary btn-small" href="app/quiz.html">Take the quiz <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="pages">
+      <div class="section-head reveal">
+        <div class="kicker">Browse all pages</div>
+        <h2 class="section-title">Seven pages, <span class="soft">no dead ends.</span></h2>
+        <p class="section-lede">Each page is a focused, real screen from the product. All of them work offline from the static docs folder.</p>
+      </div>
+      <div class="page-grid reveal">
+        <a class="page-card" href="app/studio.html">
+          <span class="num">01</span>
+          <h3>Studio</h3>
+          <p>Scrub the real runtime, switch shots, inspect the scene graph, and export a frame.</p>
+          <span class="go">Open page →</span>
+        </a>
+        <a class="page-card" href="app/timeline.html">
+          <span class="num">02</span>
+          <h3>Timeline</h3>
+          <p>All 13 tracks and 44 keys, with per-property curves and a live playhead.</p>
+          <span class="go">Open page →</span>
+        </a>
+        <a class="page-card" href="app/check.html">
+          <span class="num">03</span>
+          <h3>Check</h3>
+          <p>33 runtime samples, safe margins, and collision findings on the checked frame.</p>
+          <span class="go">Open page →</span>
+        </a>
+        <a class="page-card" href="app/proof.html">
+          <span class="num">04</span>
+          <h3>Proof</h3>
+          <p>Crop the six-frame sheet, play the MP4, and compare the report hashes.</p>
+          <span class="go">Open page →</span>
+        </a>
+        <a class="page-card" href="app/mcp.html">
+          <span class="num">05</span>
+          <h3>MCP</h3>
+          <p>A captured agent session, five tools, and the still that was actually rendered.</p>
+          <span class="go">Open page →</span>
+        </a>
+        <a class="page-card" href="app/neural-lab.html">
+          <span class="num">06</span>
+          <h3>3D Lab</h3>
+          <p>A growing Three.js network with voice narration and eight questions.</p>
+          <span class="go">Open page →</span>
+        </a>
+        <a class="page-card" href="app/quiz.html">
+          <span class="num">07</span>
+          <h3>Quick quiz</h3>
+          <p>Eight questions from beginner to pro, with a review of every miss.</p>
+          <span class="go">Open page →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section wrap" id="faq">
+      <div class="faq reveal">
+        <div>
+          <div class="kicker">FAQ</div>
+          <h2 class="section-title">Straight answers.</h2>
+          <p class="section-lede">What it is, what it is not, and what it needs to run.</p>
+        </div>
+        <div class="faq-list">
+          <details>
+            <summary>Is the live demo a video or a recording?</summary>
+            <p>No. The hero is the shipped SceneProof runtime playing <code>examples/launch.json</code>. Every tab loads the actual page from <code>docs/app</code> in an iframe, and only the active page is kept in memory.</p>
+          </details>
+          <details>
+            <summary>Do I need a GPU?</summary>
+            <p>No. The CLI renders in Chromium with software WebGL through SwiftShader. The live demo uses whatever WebGL your browser provides and falls back to a rendered still if WebGL is unavailable.</p>
+          </details>
+          <details>
+            <summary>Can an agent use SceneProof?</summary>
+            <p>Yes. <code>sceneproof mcp</code> starts a stdio server with five tools: schema discovery, validation, browser checking, stills, and video. The <a href="app/mcp.html">MCP page</a> replays a real session.</p>
+          </details>
+          <details>
+            <summary>Is it on npm?</summary>
+            <p>Not yet. Install from source: clone the repository, run <code>npm install</code>, install Chromium with <code>npx playwright install chromium</code>, then <code>npm run build</code>. The full steps are in the <a href="https://github.com/M0-AR/sceneproof#readme">README</a>.</p>
+          </details>
+          <details>
+            <summary>What does strict mode change?</summary>
+            <p>Any runtime warning becomes a failure before a single frame is rendered. That is why <code>render --strict</code> is the documented default for release work.</p>
+          </details>
+          <details>
+            <summary>Why JSON instead of scene code?</summary>
+            <p>A JSON scene can be diffed, reviewed, validated, and handed to an agent safely. It also keeps the renderer small: there is no plugin runtime and no arbitrary JavaScript inside a scene.</p>
+          </details>
+          <details>
+            <summary>Is the output byte-for-byte reproducible?</summary>
+            <p>Byte-identical video is only expected when the browser build, fonts, and FFmpeg build are pinned. The pipeline pins software WebGL for that reason, and the report records the environment used for each render.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tight wrap">
+      <div class="cta reveal">
+        <div class="cta-copy">
+          <div class="kicker">Four commands to a verified MP4</div>
+          <h2>Run it on your machine.</h2>
+          <p>Clone the repository, install Chromium, build, then validate and render the shipped AURA One scene. Node.js 22.18+ and FFmpeg with libx264 are required.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/M0-AR/sceneproof" target="_blank" rel="noopener">Get the source <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="https://github.com/M0-AR/sceneproof#readme" target="_blank" rel="noopener">Read the README</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="preview.html"><img src="assets/logo.svg" alt=""><span>Scene<span>Proof</span></span></a>
+          <p>Agent-native 3D with strict scenes, browser checks, deterministic renders, and proof you can verify. MIT licensed.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="app/studio.html">Studio</a>
+          <a href="app/timeline.html">Timeline</a>
+          <a href="app/check.html">Check</a>
+          <a href="app/proof.html">Proof</a>
+          <a href="app/mcp.html">MCP</a>
+        </div>
+        <div class="footer-col">
+          <h4>Learn</h4>
+          <a href="app/neural-lab.html">Neural Launch Lab</a>
+          <a href="app/quiz.html">Quick quiz</a>
+          <a href="https://github.com/M0-AR/sceneproof#beginner-guide" target="_blank" rel="noopener">Beginner guide</a>
+          <a href="https://github.com/M0-AR/sceneproof/blob/main/docs/assets/scene.schema.json" target="_blank" rel="noopener">Scene schema</a>
+        </div>
+        <div class="footer-col">
+          <h4>Project</h4>
+          <a href="https://github.com/M0-AR/sceneproof" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/M0-AR/sceneproof/issues" target="_blank" rel="noopener">Issues</a>
+          <a href="https://github.com/M0-AR/sceneproof/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/M0-AR/sceneproof/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> SceneProof · MIT · built by M0-AR</span>
+        <span>Static pages. No trackers. <b>Check the source.</b></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/runtime.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

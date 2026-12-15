@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visibility check — SceneProof live demo</title>
+  <meta name="description" content="Inspect the real SceneProof visibility check for the AURA One launch scene: safe margins, overlay collisions, entity visibility, and frame readability.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css?v=7">
+</head>
+<body>
+  <header class="app-nav">
+    <div class="app-nav-left">
+      <a class="app-brand" href="../preview.html" target="_top"><img src="../assets/logo.svg" alt=""> Scene<span>Proof</span></a>
+      <div class="crumb"><span>Live product</span><b>Check</b></div>
+    </div>
+    <div class="app-nav-right">
+      <span class="app-pill" id="check-status">33 samples · 0 warnings</span>
+      <a class="app-link" href="../preview.html" target="_top">Back to overview</a>
+      <a class="app-link solid" href="proof.html">View proof</a>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="app-heading">
+      <div>
+        <h1>Visibility check</h1>
+        <p>A real 33-sample runtime pass over the AURA One scene. Safe margins, collisions, clipping, and readability are checked before any frame is rendered.</p>
+      </div>
+      <div class="app-heading-actions">
+        <button class="btn-app" type="button" id="toggle-guides" aria-pressed="true">Guides on</button>
+        <button class="btn-app primary" type="button" id="run-check">Run check</button>
+      </div>
+    </div>
+
+    <div class="check-grid">
+      <div>
+        <section class="check-preview" aria-label="Checked frame with overlay markers">
+          <img src="../assets/aura-still.png" alt="Rendered AURA One frame with the headline, eyebrow, subtitle, and footer overlays" width="1280" height="720">
+          <div class="preview-pills">
+            <span class="badge ok">Checked frame</span>
+            <span class="badge" id="preview-time">sample 96 · 3.20s</span>
+            <span class="badge">1280 × 720</span>
+          </div>
+          <div class="safe-frame" id="safe-frame"></div>
+          <button class="focus-marker" type="button" data-check="safe" style="left:8.5%;top:17%" aria-label="Inspect eyebrow safe margin" aria-pressed="false"></button>
+          <button class="focus-marker" type="button" data-check="safe" style="left:9%;top:42%" aria-label="Inspect headline safe margin" aria-pressed="false"></button>
+          <button class="focus-marker" type="button" data-check="safe" style="left:9.5%;top:66%" aria-label="Inspect subtitle safe margin" aria-pressed="false"></button>
+          <button class="focus-marker" type="button" data-check="read" style="left:9%;top:88%" aria-label="Inspect footer readability" aria-pressed="false"></button>
+          <div class="check-preview-foot">
+            <span>Real render · <code>aura-still.png</code></span>
+            <span id="foot-meta">18 entities · 4 overlays · 1 frame</span>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:14px">
+          <div class="panel-head"><h2>Sample coverage</h2><span class="hint">8 seconds · 33 samples</span></div>
+          <div class="panel-body">
+            <div class="coverage-strip" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="coverage-labels"><span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span></div>
+            <div class="section-label">What this pass proves</div>
+            <div class="config-grid">
+              <div class="kv"><small>Safe-area samples</small><strong>33 / 33</strong></div>
+              <div class="kv"><small>Overlay collisions</small><strong>0</strong></div>
+              <div class="kv"><small>Offscreen entities</small><strong>0</strong></div>
+              <div class="kv"><small>Strict failures</small><strong>0</strong></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel">
+        <div class="panel-head"><h2>Runtime findings</h2><span class="badge ok" id="result-badge">0 warnings</span></div>
+        <div class="panel-body">
+          <div class="result-box" id="result-box">
+            <strong>Ready for render</strong>
+            <p>All visibility checks passed at 4 samples per second. Strict mode is enabled.</p>
+          </div>
+          <div class="section-label">Checks</div>
+          <div class="check-list" id="check-list">
+            <button class="check-item" type="button" data-check="safe" aria-pressed="true">
+              <span class="status-icon">✓</span>
+              <span><strong>Safe margins</strong><small>overlay-safe-area</small></span>
+              <span class="count">4 / 4</span>
+            </button>
+            <button class="check-item" type="button" data-check="overlap" aria-pressed="false">
+              <span class="status-icon">✓</span>
+              <span><strong>Overlay collisions</strong><small>overlay-overlap</small></span>
+              <span class="count">0</span>
+            </button>
+            <button class="check-item" type="button" data-check="entity" aria-pressed="false">
+              <span class="status-icon">✓</span>
+              <span><strong>Entity visibility</strong><small>entity-offscreen</small></span>
+              <span class="count">18 / 18</span>
+            </button>
+            <button class="check-item" type="button" data-check="read" aria-pressed="false">
+              <span class="status-icon">✓</span>
+              <span><strong>Frame readability</strong><small>proof-sheet coverage</small></span>
+              <span class="count">6 / 6</span>
+            </button>
+          </div>
+          <div class="section-label">Finding detail</div>
+          <div class="finding-detail" id="finding-detail">
+            <h3>Safe margins</h3>
+            <p>Every overlay stays inside the 92% title-safe area at all 33 samples. The headline keeps 24px of clearance from the left edge.</p>
+            <code>overlay-safe-area · 0 findings</code>
+          </div>
+          <div class="section-label">Runtime</div>
+          <div class="config-grid">
+            <div class="kv"><small>Three</small><strong id="meta-three">187</strong></div>
+            <div class="kv"><small>WebGL</small><strong id="meta-webgl">2.0</strong></div>
+            <div class="kv"><small>Samples</small><strong id="meta-samples">33</strong></div>
+            <div class="kv"><small>Strict</small><strong>true</strong></div>
+            <div class="kv"><small>Browser</small><strong id="meta-browser">Chromium 160</strong></div>
+            <div class="kv"><small>Renderer</small><strong>SwiftShader</strong></div>
+          </div>
+          <div class="section-label">Artifacts</div>
+          <div class="hash-table">
+            <div class="hash-table-row"><span>Check</span><code>check.json</code><a href="../assets/check.json" target="_blank" rel="noopener" aria-label="Open check JSON">↗</a></div>
+            <div class="hash-table-row"><span>Scene</span><code>launch.json</code><a href="../assets/launch.json" target="_blank" rel="noopener" aria-label="Open scene JSON">↗</a></div>
+            <div class="hash-table-row"><span>Proof</span><code>launch.proof.png</code><a href="../assets/launch.proof.png" target="_blank" rel="noopener" aria-label="Open proof sheet">↗</a></div>
+          </div>
+          <div class="section-label">Run another pass</div>
+          <div class="field-row">
+            <a class="btn-app" href="studio.html">Open studio</a>
+            <a class="btn-app" href="proof.html">View proof</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script type="module" src="check.js"></script>
+</body>
+</html>

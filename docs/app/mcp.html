@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP server — SceneProof live demo</title>
+  <meta name="description" content="The real SceneProof Model Context Protocol server: five tools, a captured stdio session, and a still rendered through the MCP call path.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css?v=7">
+</head>
+<body>
+  <header class="app-nav">
+    <div class="app-nav-left">
+      <a class="app-brand" href="../preview.html" target="_top"><img src="../assets/logo.svg" alt=""> Scene<span>Proof</span></a>
+      <div class="crumb"><span>Live product</span><b>MCP</b></div>
+    </div>
+    <div class="app-nav-right">
+      <span class="app-pill" id="mcp-status">5 tools · stdio</span>
+      <a class="app-link" href="../preview.html" target="_top">Back to overview</a>
+      <a class="app-link solid" href="studio.html">Open studio</a>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="app-heading">
+      <div>
+        <h1>MCP server</h1>
+        <p>One stdio server exposes the whole pipeline to an agent: schema, validation, runtime checks, stills, and video. The session below was captured from a real <code>sceneproof mcp</code> process.</p>
+      </div>
+      <div class="app-heading-actions">
+        <button class="btn-app" type="button" data-copy-value="node dist/cli.js mcp">Copy launch command</button>
+        <a class="btn-app primary" href="proof.html">See the proof</a>
+      </div>
+    </div>
+
+    <div class="mcp-grid">
+      <div>
+        <section class="panel">
+          <div class="panel-head"><h2>Captured session</h2><span class="hint" id="session-meta">stdio · JSON-RPC</span></div>
+          <div class="mcp-terminal" id="mcp-terminal" role="log" aria-label="Captured MCP session">
+            <div class="terminal-line"><span class="terminal-time">00.000</span><span class="terminal-cmd">$ node dist/cli.js mcp</span></div>
+            <div class="terminal-line"><span class="terminal-time">00.012</span><span class="terminal-out">sceneproof 0.1.0 · stdio transport ready</span></div>
+            <div class="terminal-line"><span class="terminal-time">00.018</span><span class="terminal-out">tools/list → get_schema, validate_scene, check_scene, render_still, render_video</span></div>
+            <div id="session-lines"></div>
+          </div>
+          <div class="mcp-terminal-foot">
+            <span id="session-summary">Loading captured calls…</span>
+            <button class="btn-app" type="button" id="replay">Replay log</button>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:14px">
+          <div class="panel-head"><h2>Still rendered through MCP</h2><span class="hint">render_still · t = 3.2s</span></div>
+          <div class="mcp-still-wrap">
+            <img src="../assets/mcp-still.png" alt="AURA One frame rendered by the SceneProof MCP render_still tool" width="960" height="540">
+          </div>
+          <div class="mcp-still-foot">
+            <span>960 × 540 · PNG returned as image content</span>
+            <a href="../assets/mcp-still.png" target="_blank" rel="noopener">Open PNG ↗</a>
+          </div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="panel">
+          <div class="panel-head"><h2>Tools</h2><span class="badge ok">5 registered</span></div>
+          <div class="panel-body">
+            <div class="tool-list" id="tool-list"></div>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:14px" data-tab-group>
+          <div class="panel-head"><h2>Connect</h2><span class="hint">copy the config</span></div>
+          <div class="inspector-tabs" role="tablist" aria-label="Client configuration">
+            <button class="inspector-tab" role="tab" id="tab-desktop" aria-controls="panel-desktop" aria-selected="true">Desktop</button>
+            <button class="inspector-tab" role="tab" id="tab-cli" aria-controls="panel-cli" aria-selected="false" tabindex="-1">CLI</button>
+          </div>
+          <div class="inspector-panel" role="tabpanel" id="panel-desktop" aria-labelledby="tab-desktop">
+            <pre class="code-block" id="desktop-config">Loading…</pre>
+            <button class="btn-app" type="button" data-copy="desktop-config">Copy config</button>
+          </div>
+          <div class="inspector-panel" role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden>
+            <pre class="code-block" id="cli-config">Loading…</pre>
+            <button class="btn-app" type="button" data-copy="cli-config">Copy commands</button>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-top:14px">
+          <div class="panel-head"><h2>Server facts</h2><span class="hint">captured locally</span></div>
+          <div class="proof-stats mcp-facts">
+            <div><span>Transport</span><b>stdio</b></div>
+            <div><span>Tools</span><b>5</b></div>
+            <div><span>Protocol</span><b>MCP</b></div>
+            <div><span>Version</span><b>0.1.0</b></div>
+            <div><span>Node</span><b id="fact-node">—</b></div>
+            <div><span>Browser</span><b id="fact-browser">—</b></div>
+          </div>
+          <div class="panel-body mcp-notes">
+            <p>Output and asset paths are resolved inside the server working directory, with symlink checks. A scene with model entities requires <code>assetDir</code>.</p>
+            <div class="hash-table">
+              <div class="hash-table-row"><span>Session</span><code>mcp.session.json</code><a href="../assets/mcp.session.json" target="_blank" rel="noopener" aria-label="Open captured session JSON">↗</a></div>
+              <div class="hash-table-row"><span>Schema</span><code>scene.schema.json</code><a href="../assets/scene.schema.json" target="_blank" rel="noopener" aria-label="Open scene schema">↗</a></div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script type="module" src="mcp.js"></script>
+</body>
+</html>

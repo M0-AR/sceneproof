@@ -1,0 +1,175 @@
+{
+  "generatedAt": "2026-12-15T17:38:38.163Z",
+  "server": {
+    "name": "sceneproof",
+    "version": "0.1.0",
+    "transport": "stdio"
+  },
+  "tools": [
+    {
+      "name": "get_schema",
+      "title": "Get SceneProof scene schema",
+      "description": "Return the JSON Schema (draft 2020-12, input form) for a SceneProof scene: canvas, fps, duration, background, camera, materials, entities, overlays, and tracks.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "validate_scene",
+      "title": "Validate a SceneProof scene",
+      "description": "Statically validate a scene object: Zod schema, JSON Pointer issue paths, stable error codes, parenting, materials, and track rules. If assetDir is supplied, model paths are also checked against files in that directory.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "check_scene",
+      "title": "Check scene visibility in a browser",
+      "description": "Validate a scene, then mount it in headless Chromium (pinned software WebGL) and sample its timeline. Reports overlay-offscreen, overlay-safe-area, overlay-overlap, and entity-offscreen warnings with target IDs and time ranges. With strict=true, ok is false when warnings exist.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "render_still",
+      "title": "Render a SceneProof still",
+      "description": "Validate a scene and render one PNG frame at the requested time (default 0) in headless Chromium. Writes the PNG to output (relative to the server working directory, overwriting an existing file) and returns both metadata and the PNG image content. Run validate_scene or check_scene first when iterating.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "render_video",
+      "title": "Render a SceneProof video",
+      "description": "Validate a scene, sample runtime checks, render every frame as PNG in headless Chromium, encode H.264 MP4 with FFmpeg, and write a 6-frame proof sheet and JSON report beside the output. Paths are relative to the server working directory; existing outputs are overwritten. Long renders hold a browser and FFmpeg process for the duration.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "calls": [
+    {
+      "tool": "validate_scene",
+      "arguments": {
+        "scene": "examples/launch.json"
+      },
+      "durationMs": 13,
+      "result": {
+        "ok": true,
+        "summary": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30,
+          "duration": 8,
+          "frames": 240,
+          "entities": 18,
+          "overlays": 4,
+          "tracks": 13,
+          "materials": 10
+        },
+        "issues": []
+      }
+    },
+    {
+      "tool": "check_scene",
+      "arguments": {
+        "scene": "examples/launch.json",
+        "strict": true,
+        "samplesPerSecond": 2,
+        "width": 960,
+        "height": 540
+      },
+      "durationMs": 2174,
+      "result": {
+        "ok": true,
+        "phase": "runtime",
+        "strict": true,
+        "samples": 17,
+        "warnings": [],
+        "summary": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30,
+          "duration": 8,
+          "frames": 240,
+          "entities": 18,
+          "overlays": 4,
+          "tracks": 13,
+          "materials": 10
+        },
+        "environment": {
+          "sceneproof": "0.1.0",
+          "node": "v24.15.0",
+          "platform": "linux",
+          "arch": "x64",
+          "playwright": "1.66.0",
+          "browser": "160.0.8195.19",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+          "runtime": {
+            "three": "187",
+            "width": 960,
+            "height": 540,
+            "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "vendor": "Google Inc. (Google)",
+            "maxTextureSize": 8192
+          }
+        }
+      }
+    },
+    {
+      "tool": "render_still",
+      "arguments": {
+        "scene": "examples/launch.json",
+        "output": "docs/assets/mcp-still.png",
+        "time": 3.2,
+        "width": 960,
+        "height": 540
+      },
+      "durationMs": 1292,
+      "result": {
+        "ok": true,
+        "output": "/home/md/src/sceneproof/docs/assets/mcp-still.png",
+        "time": 3.2,
+        "width": 960,
+        "height": 540,
+        "bytes": 245041,
+        "sha256": "4c91e3c244fc705917ba22ae99fa22dd8e8f6ccf6951bfd9132a3bab79eaf6d6",
+        "environment": {
+          "sceneproof": "0.1.0",
+          "node": "v24.15.0",
+          "platform": "linux",
+          "arch": "x64",
+          "playwright": "1.66.0",
+          "browser": "160.0.8195.19",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+          "runtime": {
+            "three": "187",
+            "width": 960,
+            "height": 540,
+            "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+            "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "vendor": "Google Inc. (Google)",
+            "maxTextureSize": 8192
+          }
+        }
+      },
+      "image": "assets/mcp-still.png"
+    }
+  ]
+}

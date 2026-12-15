@@ -1,0 +1,54 @@
+name: Bug report
+description: Something validates, checks, renders, or behaves incorrectly.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Please do not include secrets or private scene files.
+        For security vulnerabilities, use https://github.com/M0-AR/sceneproof/security/advisories/new instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior, including the full error message or issue code if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Commands and, if possible, a minimal scene JSON that shows the problem.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SceneProof version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and architecture, Node version, Chromium/Playwright version, FFmpeg version, and whether the problem occurs with the CLI, MCP, API, preview, or live demo.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight checks
+      options:
+        - label: I ran `npm run build` and repeated the command.
+          required: true
+        - label: I searched existing issues for the same problem.
+          required: true
