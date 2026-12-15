@@ -1,0 +1,932 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "AURA One — Sound in full dimension",
+    "description": "Launch spot for AURA One, a spatial speaker with room-filling 360° audio.",
+    "author": "SceneProof"
+  },
+  "canvas": {
+    "width": 1280,
+    "height": 720
+  },
+  "fps": 30,
+  "duration": 8,
+  "background": {
+    "type": "radial",
+    "shape": "ellipse",
+    "position": [
+      70,
+      48
+    ],
+    "stops": [
+      {
+        "color": "#1a3457",
+        "at": 0
+      },
+      {
+        "color": "#0d1d36",
+        "at": 0.38
+      },
+      {
+        "color": "#050912",
+        "at": 1
+      }
+    ]
+  },
+  "environment": "studio",
+  "look": {
+    "exposure": 1.05,
+    "vignette": 0.38,
+    "environmentIntensity": 0.9
+  },
+  "camera": {
+    "fov": 28,
+    "position": [
+      0.05,
+      2.45,
+      10.0
+    ],
+    "target": [
+      0.15,
+      0.55,
+      0
+    ],
+    "near": 0.1,
+    "far": 100
+  },
+  "lights": [
+    {
+      "type": "ambient",
+      "color": "#5f7cff",
+      "intensity": 0.25
+    },
+    {
+      "type": "directional",
+      "color": "#fff0dd",
+      "intensity": 3,
+      "position": [
+        4,
+        6,
+        5
+      ],
+      "target": [
+        0.7,
+        0.4,
+        0
+      ],
+      "castShadow": true,
+      "shadowMapSize": 1024,
+      "shadowBias": -0.0005,
+      "shadowNormalBias": 0.03,
+      "shadowRadius": 3
+    },
+    {
+      "type": "directional",
+      "color": "#45c9ff",
+      "intensity": 2.4,
+      "position": [
+        -4,
+        2.5,
+        -4
+      ],
+      "target": [
+        1,
+        0.4,
+        0
+      ],
+      "castShadow": false
+    },
+    {
+      "type": "point",
+      "color": "#8a7dff",
+      "intensity": 35,
+      "position": [
+        0.2,
+        1.8,
+        4
+      ],
+      "distance": 0,
+      "decay": 2,
+      "castShadow": false
+    }
+  ],
+  "materials": {
+    "fabric": {
+      "color": "#101a2c",
+      "metalness": 0.08,
+      "roughness": 0.88,
+      "sheen": 0.35,
+      "sheenRoughness": 0.55,
+      "sheenColor": "#3e6c9e"
+    },
+    "alloy": {
+      "color": "#8ea6c7",
+      "metalness": 0.88,
+      "roughness": 0.26,
+      "clearcoat": 0.3,
+      "clearcoatRoughness": 0.15
+    },
+    "glow": {
+      "color": "#063a4c",
+      "emissive": "#00d5ff",
+      "emissiveIntensity": 1.15,
+      "metalness": 0.1,
+      "roughness": 0.32
+    },
+    "glowsoft": {
+      "color": "#071b33",
+      "emissive": "#1a7dff",
+      "emissiveIntensity": 1.0,
+      "metalness": 0.2,
+      "roughness": 0.4
+    },
+    "wave": {
+      "color": "#3f9fca",
+      "emissive": "#00a8ff",
+      "emissiveIntensity": 1.0,
+      "metalness": 0,
+      "roughness": 0.3,
+      "opacity": 0.55,
+      "depthWrite": false
+    },
+    "stone": {
+      "color": "#07101e",
+      "metalness": 0.45,
+      "roughness": 0.36,
+      "clearcoat": 0.35,
+      "clearcoatRoughness": 0.2,
+      "envMapIntensity": 0.5
+    },
+    "orbCyan": {
+      "color": "#0a3442",
+      "emissive": "#00d0ff",
+      "emissiveIntensity": 1.2,
+      "metalness": 0.2,
+      "roughness": 0.3
+    },
+    "orbViolet": {
+      "color": "#1a1740",
+      "emissive": "#7c66ff",
+      "emissiveIntensity": 1.3,
+      "metalness": 0.2,
+      "roughness": 0.3
+    },
+    "orbWhite": {
+      "color": "#27445a",
+      "emissive": "#bfeaff",
+      "emissiveIntensity": 1.1,
+      "metalness": 0.2,
+      "roughness": 0.3
+    },
+    "lens": {
+      "color": "#08131f",
+      "metalness": 0.25,
+      "roughness": 0.4,
+      "clearcoat": 0.35,
+      "clearcoatRoughness": 0.25,
+      "envMapIntensity": 0.35
+    }
+  },
+  "entities": [
+    {
+      "type": "group",
+      "id": "pedestal",
+      "position": [
+        1.15,
+        -0.92,
+        0
+      ]
+    },
+    {
+      "type": "mesh",
+      "id": "pedestal-disc",
+      "parent": "pedestal",
+      "geometry": {
+        "type": "cylinder",
+        "radiusTop": 1.32,
+        "radiusBottom": 1.42,
+        "height": 0.09,
+        "radialSegments": 96
+      },
+      "material": "stone",
+      "receiveShadow": true
+    },
+    {
+      "type": "mesh",
+      "id": "pedestal-glow",
+      "parent": "pedestal",
+      "geometry": {
+        "type": "torus",
+        "radius": 1.16,
+        "tube": 0.018,
+        "radialSegments": 12,
+        "tubularSegments": 128
+      },
+      "material": "glowsoft",
+      "position": [
+        0,
+        0.052,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "group",
+      "id": "aura",
+      "position": [
+        1.15,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ]
+    },
+    {
+      "type": "mesh",
+      "id": "body",
+      "parent": "aura",
+      "geometry": {
+        "type": "cylinder",
+        "radiusTop": 0.62,
+        "radiusBottom": 0.66,
+        "height": 1.42,
+        "radialSegments": 96,
+        "heightSegments": 1,
+        "openEnded": false
+      },
+      "material": "fabric",
+      "position": [
+        0,
+        -0.04,
+        0
+      ],
+      "castShadow": true,
+      "receiveShadow": true
+    },
+    {
+      "type": "mesh",
+      "id": "bottom-trim",
+      "parent": "aura",
+      "geometry": {
+        "type": "torus",
+        "radius": 0.655,
+        "tube": 0.016,
+        "radialSegments": 12,
+        "tubularSegments": 128
+      },
+      "material": "alloy",
+      "position": [
+        0,
+        -0.68,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "mesh",
+      "id": "badge",
+      "parent": "aura",
+      "geometry": {
+        "type": "box",
+        "width": 0.22,
+        "height": 0.045,
+        "depth": 0.035,
+        "radius": 0.02
+      },
+      "material": "glow",
+      "position": [
+        0,
+        0.13,
+        0.65
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "castShadow": false
+    },
+    {
+      "type": "mesh",
+      "id": "trim",
+      "parent": "aura",
+      "geometry": {
+        "type": "torus",
+        "radius": 0.624,
+        "tube": 0.026,
+        "radialSegments": 16,
+        "tubularSegments": 128
+      },
+      "material": "glow",
+      "position": [
+        0,
+        0.635,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "mesh",
+      "id": "top-cap",
+      "parent": "aura",
+      "geometry": {
+        "type": "cylinder",
+        "radiusTop": 0.55,
+        "radiusBottom": 0.62,
+        "height": 0.18,
+        "radialSegments": 96,
+        "heightSegments": 1,
+        "openEnded": false
+      },
+      "material": "alloy",
+      "position": [
+        0,
+        0.72,
+        0
+      ],
+      "castShadow": true,
+      "receiveShadow": true
+    },
+    {
+      "type": "mesh",
+      "id": "top-glow",
+      "parent": "aura",
+      "geometry": {
+        "type": "torus",
+        "radius": 0.45,
+        "tube": 0.032,
+        "radialSegments": 16,
+        "tubularSegments": 128
+      },
+      "material": "glow",
+      "position": [
+        0,
+        0.815,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "castShadow": false
+    },
+    {
+      "type": "mesh",
+      "id": "top-glass",
+      "parent": "aura",
+      "geometry": {
+        "type": "cylinder",
+        "radiusTop": 0.33,
+        "radiusBottom": 0.35,
+        "height": 0.05,
+        "radialSegments": 72,
+        "heightSegments": 1,
+        "openEnded": false
+      },
+      "material": "lens",
+      "position": [
+        0,
+        0.825,
+        0
+      ],
+      "castShadow": false,
+      "receiveShadow": true
+    },
+    {
+      "type": "mesh",
+      "id": "wave-a",
+      "parent": "aura",
+      "geometry": {
+        "type": "torus",
+        "radius": 0.93,
+        "tube": 0.011,
+        "radialSegments": 10,
+        "tubularSegments": 128
+      },
+      "material": "wave",
+      "position": [
+        0,
+        0.1,
+        0
+      ],
+      "rotation": [
+        72,
+        0,
+        18
+      ],
+      "castShadow": false
+    },
+    {
+      "type": "mesh",
+      "id": "wave-b",
+      "parent": "aura",
+      "geometry": {
+        "type": "torus",
+        "radius": 1.02,
+        "tube": 0.008,
+        "radialSegments": 10,
+        "tubularSegments": 128
+      },
+      "material": "wave",
+      "position": [
+        0,
+        0.1,
+        0
+      ],
+      "rotation": [
+        104,
+        0,
+        -25
+      ],
+      "castShadow": false
+    },
+    {
+      "type": "group",
+      "id": "orbit",
+      "parent": "aura",
+      "position": [
+        0,
+        0.12,
+        0
+      ]
+    },
+    {
+      "type": "mesh",
+      "id": "orb-a",
+      "parent": "orbit",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.05,
+        "widthSegments": 24,
+        "heightSegments": 16
+      },
+      "material": "orbCyan",
+      "position": [
+        1.12,
+        0.08,
+        0
+      ],
+      "castShadow": false
+    },
+    {
+      "type": "mesh",
+      "id": "orb-b",
+      "parent": "orbit",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.038,
+        "widthSegments": 24,
+        "heightSegments": 16
+      },
+      "material": "orbViolet",
+      "position": [
+        -0.56,
+        0.2,
+        0.97
+      ],
+      "castShadow": false
+    },
+    {
+      "type": "mesh",
+      "id": "orb-c",
+      "parent": "orbit",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.042,
+        "widthSegments": 24,
+        "heightSegments": 16
+      },
+      "material": "orbWhite",
+      "position": [
+        -0.56,
+        -0.12,
+        -0.97
+      ],
+      "castShadow": false
+    },
+    {
+      "type": "particles",
+      "id": "dust",
+      "count": 140,
+      "area": [
+        8,
+        4,
+        3
+      ],
+      "size": 0.045,
+      "color": "#9fe8ff",
+      "opacity": 0.6,
+      "drift": [
+        0,
+        0.03,
+        0
+      ],
+      "seed": 11,
+      "position": [
+        0.8,
+        0.3,
+        0
+      ]
+    }
+  ],
+  "overlays": [
+    {
+      "id": "eyebrow",
+      "text": "AURA  /  SPATIAL AUDIO",
+      "x": 0.07,
+      "y": 0.14,
+      "origin": "left",
+      "textAlign": "left",
+      "fontSize": 15,
+      "fontWeight": 700,
+      "letterSpacing": 4,
+      "color": "#7ce7ff",
+      "opacity": 0
+    },
+    {
+      "id": "headline",
+      "text": "Sound,\nin full\ndimension.",
+      "x": 0.07,
+      "y": 0.34,
+      "origin": "left",
+      "textAlign": "left",
+      "fontSize": 78,
+      "fontWeight": 650,
+      "letterSpacing": -2.5,
+      "lineHeight": 0.98,
+      "color": "#f5fbff",
+      "opacity": 0,
+      "shadow": {
+        "color": "#000814",
+        "x": 0,
+        "y": 8,
+        "blur": 28
+      }
+    },
+    {
+      "id": "subtitle",
+      "text": "360° room-filling audio.\nZero visible seams.",
+      "x": 0.075,
+      "y": 0.63,
+      "origin": "left",
+      "textAlign": "left",
+      "fontSize": 22,
+      "fontWeight": 450,
+      "letterSpacing": 0,
+      "lineHeight": 1.35,
+      "color": "#a9b8c8",
+      "opacity": 0
+    },
+    {
+      "id": "footer",
+      "text": "AURA One  ·  $249  ·  Spring 2027",
+      "x": 0.075,
+      "y": 0.87,
+      "origin": "left",
+      "textAlign": "left",
+      "fontSize": 14,
+      "fontWeight": 600,
+      "letterSpacing": 1.2,
+      "color": "#7f93ab",
+      "opacity": 0
+    }
+  ],
+  "tracks": [
+    {
+      "target": "camera",
+      "property": "position",
+      "keys": [
+        {
+          "t": 0,
+          "value": [
+            0.05,
+            2.45,
+            10.0
+          ],
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 8,
+          "value": [
+            0.18,
+            2.2,
+            9.4
+          ]
+        }
+      ]
+    },
+    {
+      "target": "camera",
+      "property": "target",
+      "keys": [
+        {
+          "t": 0,
+          "value": [
+            0.15,
+            0.55,
+            0
+          ],
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 8,
+          "value": [
+            0.35,
+            0.54,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "target": "aura",
+      "property": "position",
+      "keys": [
+        {
+          "t": 0,
+          "value": [
+            1.15,
+            0,
+            0
+          ],
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 4,
+          "value": [
+            1.15,
+            0.07,
+            0
+          ],
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 8,
+          "value": [
+            1.15,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "target": "aura",
+      "property": "rotation",
+      "keys": [
+        {
+          "t": 0,
+          "value": [
+            0,
+            -16,
+            0
+          ],
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 8,
+          "value": [
+            0,
+            14,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "target": "top-glow",
+      "property": "scale",
+      "keys": [
+        {
+          "t": 0,
+          "value": 1,
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 4,
+          "value": 1.04,
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 8,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "target": "orbit",
+      "property": "rotation",
+      "keys": [
+        {
+          "t": 0,
+          "value": [
+            0,
+            0,
+            0
+          ],
+          "ease": "linear"
+        },
+        {
+          "t": 8,
+          "value": [
+            0,
+            360,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "target": "eyebrow",
+      "property": "opacity",
+      "keys": [
+        {
+          "t": 0.1,
+          "value": 0
+        },
+        {
+          "t": 0.5,
+          "value": 0,
+          "ease": "easeOutCubic"
+        },
+        {
+          "t": 1.1,
+          "value": 1
+        },
+        {
+          "t": 6.4,
+          "value": 1,
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 7.1,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "target": "headline",
+      "property": "opacity",
+      "keys": [
+        {
+          "t": 0.6,
+          "value": 0,
+          "ease": "easeOutCubic"
+        },
+        {
+          "t": 1.5,
+          "value": 1
+        },
+        {
+          "t": 6.5,
+          "value": 1,
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 7.2,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "target": "headline",
+      "property": "y",
+      "keys": [
+        {
+          "t": 0.6,
+          "value": 0.36,
+          "ease": "easeOutCubic"
+        },
+        {
+          "t": 1.5,
+          "value": 0.34
+        },
+        {
+          "t": 6.5,
+          "value": 0.34,
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 7.2,
+          "value": 0.325
+        }
+      ]
+    },
+    {
+      "target": "headline",
+      "property": "blur",
+      "keys": [
+        {
+          "t": 0.6,
+          "value": 12,
+          "ease": "easeOutCubic"
+        },
+        {
+          "t": 1.6,
+          "value": 0
+        },
+        {
+          "t": 6.5,
+          "value": 0,
+          "ease": "easeInCubic"
+        },
+        {
+          "t": 7.2,
+          "value": 10
+        }
+      ]
+    },
+    {
+      "target": "subtitle",
+      "property": "opacity",
+      "keys": [
+        {
+          "t": 0.9,
+          "value": 0
+        },
+        {
+          "t": 1.1,
+          "value": 0,
+          "ease": "easeOutCubic"
+        },
+        {
+          "t": 1.9,
+          "value": 1
+        },
+        {
+          "t": 6.5,
+          "value": 1,
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 7.2,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "target": "subtitle",
+      "property": "y",
+      "keys": [
+        {
+          "t": 1.1,
+          "value": 0.645,
+          "ease": "easeOutCubic"
+        },
+        {
+          "t": 1.9,
+          "value": 0.63
+        },
+        {
+          "t": 6.5,
+          "value": 0.63,
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 7.2,
+          "value": 0.62
+        }
+      ]
+    },
+    {
+      "target": "footer",
+      "property": "opacity",
+      "keys": [
+        {
+          "t": 4.8,
+          "value": 0,
+          "ease": "easeOutCubic"
+        },
+        {
+          "t": 5.6,
+          "value": 1
+        },
+        {
+          "t": 6.6,
+          "value": 1,
+          "ease": "easeInOutSine"
+        },
+        {
+          "t": 7.2,
+          "value": 0
+        }
+      ]
+    }
+  ]
+}
