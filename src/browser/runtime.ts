@@ -2,19 +2,43 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import type {
-  Entity,
-  Geometry,
-  Light,
-  Material as MaterialDef,
-  Overlay,
-  OverlayOrigin,
-  Scale,
-  Scene,
-  Track,
-  TrackProperty,
-  Vec3,
+import { wrapCaptionText } from "../captions.js";
+import type { JsonPatchOperation } from "../patch.js";
+import {
+  compositeOver,
+  contrastRatio,
+  formatContrast,
+  minimumContrast,
+  parseCssColor,
+  type Rgb,
+  type Rgba,
+} from "../contrast.js";
+import {
+  SceneSchema,
+  type Caption,
+  type Entity,
+  type Geometry,
+  type Light,
+  type Material as MaterialDef,
+  type Overlay,
+  type OverlayOrigin,
+  type Scale,
+  type Scene,
+  type SceneInput,
+  type Track,
+  type TrackProperty,
+  type Vec3,
 } from "../schema.js";
+import type {
+  RuntimeCheckOptions,
+  RuntimeProbe,
+  RuntimeProbeCaption,
+  RuntimeProbeContrast,
+  RuntimeProbeEntity,
+  RuntimeProbeOverlay,
+  RuntimeProbeRect,
+  RuntimeSafeArea,
+} from "../probe.js";
 import { sampleKeys } from "../shared/interpolate.js";
 
 export interface RuntimeIssue {
@@ -26,6 +50,7 @@ export interface RuntimeIssue {
   target?: string;
   time?: number;
   until?: number;
+  suggestedPatch?: JsonPatchOperation[];
 }
 
 export interface MountOptions {
@@ -34,10 +59,7 @@ export interface MountOptions {
   fit?: boolean;
 }
 
-export interface CheckOptions {
-  safeMargin?: number;
-  overlapThreshold?: number;
-}
+export type CheckOptions = RuntimeCheckOptions;
 
 export interface RuntimeInfo {
   three: string;
@@ -52,6 +74,7 @@ export interface RuntimeInfo {
 export interface RuntimeHandle {
   renderAt(time: number): void;
   check(options?: CheckOptions): RuntimeIssue[];
+  probe(): RuntimeProbe;
   info(): RuntimeInfo;
   destroy(): void;
 }
@@ -88,9 +111,31 @@ interface EntityRecord {
 
 interface OverlayRecord {
   overlay: Overlay;
+  index: number;
   wrapper: HTMLDivElement;
   inner: HTMLDivElement;
   baseFractions: [number, number];
+  currentX: number;
+  currentY: number;
+  opacity: number;
+}
+
+interface CaptionRecord {
+  caption: Caption;
+  index: number;
+  element: HTMLDivElement;
+  words: HTMLSpanElement[];
+  active: boolean;
+}
+
+interface MeasuredText {
+  rect: RuntimeProbeRect;
+  outside: boolean;
+  clipped: boolean;
+  contrast: RuntimeProbeContrast | null;
+  color: string;
+  fontSizePx: number;
+  fontWeight: number;
   opacity: number;
 }
 
@@ -366,7 +411,7 @@ function ensureBaseStyles(): void {
   if (document.getElementById(BASE_STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = BASE_STYLE_ID;
-  style.textContent = ".sp-overlay-root{position:absolute;inset:0;overflow:hidden;pointer-events:none}.sp-overlay-wrap{position:absolute;width:0;height:0;pointer-events:none}.sp-overlay-inner{position:absolute;left:0;top:0;box-sizing:border-box;margin:0;white-space:pre-line;will-change:transform,opacity,filter}";
+  style.textContent = ".sp-overlay-root{position:absolute;inset:0;overflow:hidden;pointer-events:none}.sp-overlay-wrap{position:absolute;width:0;height:0;pointer-events:none}.sp-overlay-inner{position:absolute;left:0;top:0;box-sizing:border-box;margin:0;white-space:pre-line;will-change:transform,opacity,filter}.sp-caption-root{position:absolute;inset:0;overflow:hidden;pointer-events:none}.sp-caption{position:absolute;left:50%;box-sizing:border-box;width:max-content;max-width:90%;white-space:pre-line;text-align:center;line-height:1.25;padding:0.18em 0.38em;border-radius:0.18em;text-shadow:0 2px 6px rgba(0,0,0,0.72);transform:translateX(-50%);will-change:opacity}.sp-caption-bottom{bottom:7%}.sp-caption-top{top:6%}.sp-caption-center{top:50%;transform:translate(-50%,-50%)}.sp-caption-bold-pop{font-weight:800;letter-spacing:0.02em}.sp-caption-boxed{background-color:#000000;padding:0.24em 0.5em}.sp-caption-karaoke .sp-caption-word{opacity:0.78}.sp-caption-karaoke .sp-caption-word.sp-word-active{opacity:1;color:#ffd166}";
   document.head.appendChild(style);
 }
 
@@ -419,11 +464,12 @@ function createParticleTexture(): THREE.CanvasTexture {
 
 export async function mount(
   container: HTMLElement | string,
-  scene: Scene,
+  input: SceneInput,
   options: MountOptions = {},
 ): Promise<RuntimeHandle> {
   const host = typeof container === "string" ? document.querySelector<HTMLElement>(container) : container;
   if (!host) throw new Error("SceneProof mount container not found");
+  const scene = SceneSchema.parse(input);
 
   await ensureFont(options.fontUrl);
   ensureBaseStyles();
@@ -659,7 +705,7 @@ export async function mount(
   overlayRoot.style.zIndex = "2";
   stage.appendChild(overlayRoot);
 
-  const overlayRecords: OverlayRecord[] = scene.overlays.map((overlay) => {
+  const overlayRecords: OverlayRecord[] = scene.overlays.map((overlay, index) => {
     const wrapper = document.createElement("div");
     wrapper.className = "sp-overlay-wrap";
     wrapper.dataset.overlayId = overlay.id;
@@ -697,11 +743,46 @@ export async function mount(
     overlayRoot.appendChild(wrapper);
     return {
       overlay,
+      index,
       wrapper,
       inner,
       baseFractions: [overlay.x, overlay.y],
+      currentX: overlay.x,
+      currentY: overlay.y,
       opacity: overlay.opacity,
     };
+  });
+
+  const captionRoot = document.createElement("div");
+  captionRoot.className = "sp-caption-root";
+  captionRoot.style.zIndex = "3";
+  stage.appendChild(captionRoot);
+
+  const captionRecords: CaptionRecord[] = scene.captions.map((caption, index) => {
+    const element = document.createElement("div");
+    element.className = `sp-caption sp-caption-${caption.position} sp-caption-${caption.style}`;
+    element.dataset.captionId = caption.id;
+    element.style.fontFamily = FONT_FAMILY;
+    element.style.fontSize = px(caption.fontSize * designUnit);
+    element.style.color = caption.color;
+    if (caption.background !== undefined) element.style.backgroundColor = caption.background;
+    if (caption.style === "bold-pop") element.style.textTransform = "uppercase";
+    const words: HTMLSpanElement[] = [];
+    if (caption.style === "karaoke" && caption.words && caption.words.length > 0) {
+      caption.words.forEach((word, wordIndex) => {
+        const span = document.createElement("span");
+        span.className = "sp-caption-word";
+        span.textContent = word.text;
+        element.appendChild(span);
+        if (wordIndex < caption.words!.length - 1) element.appendChild(document.createTextNode(" "));
+        words.push(span);
+      });
+    } else {
+      element.textContent = wrapCaptionText(caption.text, caption.maxCharsPerLine).join("\n");
+    }
+    element.style.display = "none";
+    captionRoot.appendChild(element);
+    return { caption, index, element, words, active: false };
   });
 
   await Promise.all(loads);
@@ -738,6 +819,241 @@ export async function mount(
   };
 
   let currentTime = 0;
+
+  const backgroundBaseRgb = (): Rgb => {
+    const background = scene.background;
+    if (background.type === "solid") {
+      const parsed = parseCssColor(background.color);
+      return parsed ? { r: parsed.r, g: parsed.g, b: parsed.b } : { r: 0, g: 0, b: 0 };
+    }
+    const stops = background.stops
+      .map((stop) => parseCssColor(stop.color))
+      .filter((color): color is Rgba => color !== null);
+    if (stops.length === 0) return { r: 0, g: 0, b: 0 };
+    const total = stops.reduce(
+      (acc, stop) => ({ r: acc.r + stop.r, g: acc.g + stop.g, b: acc.b + stop.b }),
+      { r: 0, g: 0, b: 0 },
+    );
+    return { r: total.r / stops.length, g: total.g / stops.length, b: total.b / stops.length };
+  };
+
+  const backgroundAt = (nx: number, ny: number): Rgb => {
+    const background = scene.background;
+    if (background.type === "solid") {
+      const parsed = parseCssColor(background.color);
+      return parsed ? { r: parsed.r, g: parsed.g, b: parsed.b } : { r: 0, g: 0, b: 0 };
+    }
+    const stops = background.stops
+      .map((stop) => ({ at: stop.at, color: parseCssColor(stop.color) }))
+      .filter((stop): stop is { at: number; color: Rgba } => stop.color !== null)
+      .sort((a, b) => a.at - b.at);
+    if (stops.length === 0) return { r: 0, g: 0, b: 0 };
+    let t = 0;
+    if (background.type === "linear") {
+      const angle = (background.angle * Math.PI) / 180;
+      const dx = Math.sin(angle);
+      const dy = -Math.cos(angle);
+      const span = Math.abs(width * dx) + Math.abs(height * dy);
+      t = span > 0 ? 0.5 + (((nx - 0.5) * width * dx + (ny - 0.5) * height * dy) / span) : 0.5;
+    } else if (background.shape === "circle") {
+      const cx = (background.position[0] / 100) * width;
+      const cy = (background.position[1] / 100) * height;
+      const x = nx * width;
+      const y = ny * height;
+      const radius = Math.max(
+        Math.hypot(cx, cy),
+        Math.hypot(width - cx, cy),
+        Math.hypot(cx, height - cy),
+        Math.hypot(width - cx, height - cy),
+      );
+      t = radius > 0 ? Math.hypot(x - cx, y - cy) / radius : 0;
+    } else {
+      const cx = background.position[0] / 100;
+      const cy = background.position[1] / 100;
+      const k = Math.max(
+        Math.hypot(cx, cy),
+        Math.hypot(1 - cx, cy),
+        Math.hypot(cx, 1 - cy),
+        Math.hypot(1 - cx, 1 - cy),
+      );
+      t = k > 0 ? Math.hypot(nx - cx, ny - cy) / k : 0;
+    }
+    const clamped = Math.min(1, Math.max(0, t));
+    const first = stops[0]!;
+    const last = stops[stops.length - 1]!;
+    if (clamped <= first.at) return { r: first.color.r, g: first.color.g, b: first.color.b };
+    if (clamped >= last.at) return { r: last.color.r, g: last.color.g, b: last.color.b };
+    for (let i = 1; i < stops.length; i++) {
+      const right = stops[i]!;
+      const left = stops[i - 1]!;
+      if (clamped <= right.at) {
+        const span = right.at - left.at;
+        const f = span > 0 ? (clamped - left.at) / span : 0;
+        return {
+          r: left.color.r + (right.color.r - left.color.r) * f,
+          g: left.color.g + (right.color.g - left.color.g) * f,
+          b: left.color.b + (right.color.b - left.color.b) * f,
+        };
+      }
+    }
+    return { r: last.color.r, g: last.color.g, b: last.color.b };
+  };
+
+  const sampleBackdrop = (x: number, y: number): Rgb => {
+    const gl = renderer.getContext();
+    const px = Math.min(width - 1, Math.max(0, Math.floor(x)));
+    const py = Math.min(height - 1, Math.max(0, Math.floor(y)));
+    const pixel = new Uint8Array(4);
+    gl.readPixels(px, height - 1 - py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    const alpha = (pixel[3] ?? 0) / 255;
+    const nx = px / width;
+    const ny = py / height;
+    const base = compositeOver(
+      { r: pixel[0] ?? 0, g: pixel[1] ?? 0, b: pixel[2] ?? 0, a: alpha },
+      backgroundAt(nx, ny),
+    );
+    if (scene.look.vignette <= 0) return base;
+    const distance = Math.min(1, Math.hypot((nx - 0.5) * 2, (ny - 0.5) * 2));
+    const falloff = clamp01((distance - 0.42) / (1 - 0.42));
+    return compositeOver(
+      { r: 0, g: 0, b: 0, a: scene.look.vignette * falloff * 0.78 },
+      base,
+    );
+  };
+
+  const round4 = (value: number): number => Math.round(value * 10000) / 10000;
+  const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+  const measureElement = (element: HTMLElement, withContrast: boolean): MeasuredText | null => {
+    const stageRect = stage.getBoundingClientRect();
+    const scaleX = stageRect.width > 0 ? width / stageRect.width : 1;
+    const scaleY = stageRect.height > 0 ? height / stageRect.height : 1;
+    const tolerance = 1;
+    const domRect = element.getBoundingClientRect();
+    if (domRect.width <= 0 || domRect.height <= 0) return null;
+    const left = (domRect.left - stageRect.left) * scaleX;
+    const top = (domRect.top - stageRect.top) * scaleY;
+    const right = (domRect.right - stageRect.left) * scaleX;
+    const bottom = (domRect.bottom - stageRect.top) * scaleY;
+    const rect: RuntimeProbeRect = { left, top, right, bottom, width: right - left, height: bottom - top };
+    const outside = left < -tolerance || top < -tolerance || right > width + tolerance || bottom > height + tolerance;
+    const style = getComputedStyle(element);
+    const fontSizePx = Number.parseFloat(style.fontSize) || 16;
+    const fontWeight = Number.parseInt(style.fontWeight, 10) || 400;
+    const opacityRaw = Number(style.opacity);
+    const opacity = Number.isFinite(opacityRaw) ? clamp01(opacityRaw) : 1;
+    const colorText = style.color || "#ffffff";
+    const textColor = parseCssColor(colorText);
+    const backgroundText = style.backgroundColor || "rgba(0, 0, 0, 0)";
+    const backgroundColor = parseCssColor(backgroundText);
+    const overflowTolerance = Math.max(2, fontSizePx * 0.05);
+    const overflowX = style.overflowX !== "visible" && style.overflowX !== "";
+    const overflowY = style.overflowY !== "visible" && style.overflowY !== "";
+    const horizontalOverflow = element.scrollWidth > element.clientWidth + overflowTolerance;
+    const verticalOverflow = element.scrollHeight > element.clientHeight + overflowTolerance;
+    const maxWidthBox = style.maxWidth !== "none" && style.maxWidth !== "";
+    const clipped =
+      element.clientWidth > 0 &&
+      ((horizontalOverflow && (overflowX || maxWidthBox)) || (verticalOverflow && overflowY));
+
+    let contrast: RuntimeProbeContrast | null = null;
+    if (withContrast && textColor) {
+      let worstRatio = Number.POSITIVE_INFINITY;
+      let worstBackground: Rgb | null = null;
+      const fractions = [0.12, 0.5, 0.88];
+      for (const fy of fractions) {
+        for (const fx of fractions) {
+          const x = left + rect.width * fx;
+          const y = top + rect.height * fy;
+          const backdrop = sampleBackdrop(x, y);
+          const surface =
+            backgroundColor && backgroundColor.a > 0 ? compositeOver(backgroundColor, backdrop) : backdrop;
+          const foreground = compositeOver({ ...textColor, a: textColor.a * opacity }, surface);
+          const ratio = contrastRatio(foreground, surface);
+          if (ratio < worstRatio) {
+            worstRatio = ratio;
+            worstBackground = surface;
+          }
+        }
+      }
+      const threshold = minimumContrast(fontSizePx, fontWeight);
+      const background = worstBackground ?? backgroundBaseRgb();
+      contrast = {
+        ratio: round2(worstRatio),
+        threshold,
+        ok: worstRatio + 1e-6 >= threshold,
+        foreground: colorText,
+        background: `rgb(${Math.round(background.r)}, ${Math.round(background.g)}, ${Math.round(background.b)})`,
+      };
+    }
+
+    return { rect, outside, clipped, contrast, color: colorText, fontSizePx, fontWeight, opacity };
+  };
+
+  const measureTargets = (withContrast: boolean): {
+    overlays: (MeasuredText | null)[];
+    captions: (MeasuredText | null)[];
+  } => {
+    const overlays = overlayRecords.map((record) =>
+      record.opacity <= 0.05 ? null : measureElement(record.inner, withContrast),
+    );
+    const captions = captionRecords.map((record) =>
+      record.active ? measureElement(record.element, withContrast) : null,
+    );
+    return { overlays, captions };
+  };
+
+  const cameraFrustum = (): THREE.Frustum => {
+    camera.updateMatrixWorld(true);
+    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    return new THREE.Frustum().setFromProjectionMatrix(
+      new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+  };
+
+  const overlayMovePatch = (
+    record: OverlayRecord,
+    deltaXPx: number,
+    deltaYPx: number,
+  ): JsonPatchOperation[] => {
+    const patch: JsonPatchOperation[] = [];
+    const overlayTracks = tracks.get(record.overlay.id);
+    const nextX = round4(Math.min(1, Math.max(0, record.currentX + deltaXPx / width)));
+    const nextY = round4(Math.min(1, Math.max(0, record.currentY + deltaYPx / height)));
+    if (Math.abs(nextX - record.currentX) > 1e-4) {
+      if (overlayTracks?.has("x")) return [];
+      patch.push({ op: "replace", path: `/overlays/${record.index}/x`, value: nextX });
+    }
+    if (Math.abs(nextY - record.currentY) > 1e-4) {
+      if (overlayTracks?.has("y")) return [];
+      patch.push({ op: "replace", path: `/overlays/${record.index}/y`, value: nextY });
+    }
+    return patch;
+  };
+
+  const entityScreenRect = (record: EntityRecord, box: THREE.Box3, corner: THREE.Vector3): RuntimeProbeRect | null => {
+    box.setFromObject(record.object);
+    if (box.isEmpty()) return null;
+    const { min, max } = box;
+    let left = Number.POSITIVE_INFINITY;
+    let top = Number.POSITIVE_INFINITY;
+    let right = Number.NEGATIVE_INFINITY;
+    let bottom = Number.NEGATIVE_INFINITY;
+    for (const x of [min.x, max.x]) {
+      for (const y of [min.y, max.y]) {
+        for (const z of [min.z, max.z]) {
+          corner.set(x, y, z).project(camera);
+          const sx = (corner.x * 0.5 + 0.5) * width;
+          const sy = (1 - (corner.y * 0.5 + 0.5)) * height;
+          left = Math.min(left, sx);
+          top = Math.min(top, sy);
+          right = Math.max(right, sx);
+          bottom = Math.max(bottom, sy);
+        }
+      }
+    }
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  };
 
   const renderAt = (time: number): void => {
     const t = Math.min(scene.duration, Math.max(0, time));
@@ -804,11 +1120,28 @@ export async function mount(
       const blur = Math.max(0, asNumber(sampleTrack(tracks, overlay.id, "blur", t), overlay.blur));
       const origin = ORIGIN_VALUES[overlay.origin];
       record.opacity = opacity;
+      record.currentX = x;
+      record.currentY = y;
       record.wrapper.style.left = `${x * 100}%`;
       record.wrapper.style.top = `${y * 100}%`;
       record.inner.style.transform = `translate(${-origin[0] * 100}%, ${-origin[1] * 100}%) scale(${scale})`;
       record.inner.style.opacity = String(opacity);
       record.inner.style.filter = blur > 0.001 ? `blur(${px(blur * designUnit)})` : "none";
+    }
+
+    for (const record of captionRecords) {
+      const caption = record.caption;
+      const active = t >= caption.start && t < caption.end;
+      record.active = active;
+      record.element.style.display = active ? "block" : "none";
+      record.element.style.opacity = active ? "1" : "0";
+      if (record.words.length > 0 && caption.words) {
+        for (let i = 0; i < record.words.length; i++) {
+          const word = caption.words[i]!;
+          const current = active && t >= word.start && t < word.end;
+          record.words[i]!.classList.toggle("sp-word-active", current);
+        }
+      }
     }
 
     threeScene.updateMatrixWorld(true);
@@ -820,74 +1153,153 @@ export async function mount(
     const safeMargin = checkOptions.safeMargin ?? 0.05;
     const overlapThreshold = checkOptions.overlapThreshold ?? 0.15;
     const time = currentTime;
-    const stageRect = stage.getBoundingClientRect();
-    const scaleX = stageRect.width > 0 ? width / stageRect.width : 1;
-    const scaleY = stageRect.height > 0 ? height / stageRect.height : 1;
+    const margins = checkOptions.safeArea
+      ? {
+          left: width * checkOptions.safeArea.left,
+          right: width * checkOptions.safeArea.right,
+          top: height * checkOptions.safeArea.top,
+          bottom: height * checkOptions.safeArea.bottom,
+        }
+      : {
+          left: width * safeMargin,
+          right: width * safeMargin,
+          top: height * safeMargin,
+          bottom: height * safeMargin,
+        };
+    const tolerance = 1;
+    const measurements = measureTargets(true);
 
-    interface Rect {
+    interface Rect extends RuntimeProbeRect {
       id: string;
-      left: number;
-      top: number;
-      right: number;
-      bottom: number;
-      width: number;
-      height: number;
       outside: boolean;
     }
     const rects: Rect[] = [];
-    const marginX = width * safeMargin;
-    const marginY = height * safeMargin;
-    const tolerance = 1;
 
     for (const record of overlayRecords) {
-      if (record.opacity <= 0.05) continue;
-      const domRect = record.inner.getBoundingClientRect();
-      if (domRect.width <= 0 || domRect.height <= 0) continue;
-      const left = (domRect.left - stageRect.left) * scaleX;
-      const top = (domRect.top - stageRect.top) * scaleY;
-      const right = (domRect.right - stageRect.left) * scaleX;
-      const bottom = (domRect.bottom - stageRect.top) * scaleY;
-      const outside =
-        left < -tolerance ||
-        top < -tolerance ||
-        right > width + tolerance ||
-        bottom > height + tolerance;
-      const rect: Rect = {
-        id: record.overlay.id,
-        left,
-        top,
-        right,
-        bottom,
-        width: right - left,
-        height: bottom - top,
-        outside,
-      };
+      const measured = measurements.overlays[record.index];
+      if (!measured) continue;
+      const id = record.overlay.id;
+      const rect: Rect = { id, ...measured.rect, outside: measured.outside };
       rects.push(rect);
 
-      if (outside) {
+      if (measured.outside) {
+        let dx = 0;
+        let dy = 0;
+        if (rect.left < -tolerance) dx = -tolerance - rect.left;
+        else if (rect.right > width + tolerance) dx = width + tolerance - rect.right;
+        if (rect.top < -tolerance) dy = -tolerance - rect.top;
+        else if (rect.bottom > height + tolerance) dy = height + tolerance - rect.bottom;
+        const suggestedPatch = overlayMovePatch(record, dx, dy);
         issues.push({
           code: "overlay-offscreen",
           severity: "warning",
-          target: record.overlay.id,
-          message: `Overlay "${record.overlay.id}" extends outside the ${width}x${height} canvas`,
-          hint: "Move it inward with x/y or reduce fontSize/scale so the whole overlay stays in frame.",
+          target: id,
+          message: `Overlay "${id}" extends outside the ${width}x${height} canvas`,
+          hint: "Move it inward with x/y (or adjust its x/y track), or reduce fontSize/scale so the whole overlay stays in frame.",
+          ...(suggestedPatch.length > 0 ? { suggestedPatch } : {}),
           time,
           until: time,
         });
         continue;
       }
       if (
-        left < marginX - tolerance ||
-        right > width - marginX + tolerance ||
-        top < marginY - tolerance ||
-        bottom > height - marginY + tolerance
+        rect.left < margins.left - tolerance ||
+        rect.right > width - margins.right + tolerance ||
+        rect.top < margins.top - tolerance ||
+        rect.bottom > height - margins.bottom + tolerance
       ) {
+        let dx = 0;
+        let dy = 0;
+        if (rect.left < margins.left - tolerance) dx = margins.left - tolerance - rect.left;
+        else if (rect.right > width - margins.right + tolerance) dx = width - margins.right + tolerance - rect.right;
+        if (rect.top < margins.top - tolerance) dy = margins.top - tolerance - rect.top;
+        else if (rect.bottom > height - margins.bottom + tolerance) dy = height - margins.bottom + tolerance - rect.bottom;
+        const suggestedPatch = overlayMovePatch(record, dx, dy);
         issues.push({
           code: "overlay-safe-area",
           severity: "warning",
-          target: record.overlay.id,
-          message: `Overlay "${record.overlay.id}" intrudes into the ${Math.round(safeMargin * 100)}% safe margin`,
-          hint: `Keep key text at least ${Math.round(marginX)}px from the horizontal edges and ${Math.round(marginY)}px from the vertical edges.`,
+          target: id,
+          message: `Overlay "${id}" intrudes into the safe area (${Math.round(margins.left)}px left, ${Math.round(margins.right)}px right, ${Math.round(margins.top)}px top, ${Math.round(margins.bottom)}px bottom)`,
+          hint: `Keep key text inside the safe area; move it inward by ${Math.round(Math.abs(dx))}px horizontally and ${Math.round(Math.abs(dy))}px vertically.`,
+          ...(suggestedPatch.length > 0 ? { suggestedPatch } : {}),
+          time,
+          until: time,
+        });
+      }
+      if (measured.clipped) {
+        issues.push({
+          code: "overlay-clipped",
+          severity: "warning",
+          target: id,
+          message: `Overlay "${id}" text overflows its box and may be clipped`,
+          hint: "Reduce fontSize or text length, or raise maxWidth so the text has room to wrap.",
+          time,
+          until: time,
+        });
+      }
+      if (measured.contrast && !measured.contrast.ok && measured.opacity >= 0.9) {
+        issues.push({
+          code: "overlay-contrast",
+          severity: "warning",
+          target: id,
+          message: `Overlay "${id}" text contrast ${formatContrast(measured.contrast.ratio)} is below the ${measured.contrast.threshold}:1 minimum on its rendered backdrop`,
+          hint: "Use a darker overlay background, a lighter/darker text color, or move the text over a calmer part of the scene.",
+          time,
+          until: time,
+        });
+      }
+    }
+
+    for (const record of captionRecords) {
+      const measured = measurements.captions[record.index];
+      if (!record.active || !measured) continue;
+      const id = record.caption.id;
+      if (measured.outside) {
+        issues.push({
+          code: "caption-offscreen",
+          severity: "warning",
+          target: id,
+          message: `Caption "${id}" extends outside the ${width}x${height} canvas`,
+          hint: "Reduce caption fontSize or text length, or move it toward the center.",
+          time,
+          until: time,
+        });
+        continue;
+      }
+      if (
+        measured.rect.left < margins.left - tolerance ||
+        measured.rect.right > width - margins.right + tolerance ||
+        measured.rect.top < margins.top - tolerance ||
+        measured.rect.bottom > height - margins.bottom + tolerance
+      ) {
+        issues.push({
+          code: "caption-safe-area",
+          severity: "warning",
+          target: id,
+          message: `Caption "${id}" intrudes into the safe area`,
+          hint: "Shorten or split the caption, reduce its fontSize, or choose a different position.",
+          time,
+          until: time,
+        });
+      }
+      if (measured.clipped) {
+        issues.push({
+          code: "caption-clipped",
+          severity: "warning",
+          target: id,
+          message: `Caption "${id}" text overflows its box and may be clipped`,
+          hint: "Split the caption into shorter cues or reduce maxCharsPerLine/fontSize.",
+          time,
+          until: time,
+        });
+      }
+      if (measured.contrast && !measured.contrast.ok) {
+        issues.push({
+          code: "caption-contrast",
+          severity: "warning",
+          target: id,
+          message: `Caption "${id}" text contrast ${formatContrast(measured.contrast.ratio)} is below the ${measured.contrast.threshold}:1 minimum on its rendered backdrop`,
+          hint: "Set a caption background color, change the caption text color, or move the cue over darker parts of the scene.",
           time,
           until: time,
         });
@@ -918,13 +1330,11 @@ export async function mount(
       }
     }
 
-    camera.updateMatrixWorld(true);
-    camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
-    const frustum = new THREE.Frustum().setFromProjectionMatrix(
-      new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
-    );
+    const frustum = cameraFrustum();
     root.updateMatrixWorld(true);
     const box = new THREE.Box3();
+    const corner = new THREE.Vector3();
+    const protectedIds = new Set(checkOptions.safeArea?.entityIds ?? []);
 
     for (const record of entityOrder) {
       const entity = record.entity;
@@ -942,10 +1352,130 @@ export async function mount(
           time,
           until: time,
         });
+        continue;
+      }
+      if (protectedIds.has(entity.id)) {
+        const rect = entityScreenRect(record, box, corner);
+        if (
+          rect &&
+          (rect.left < margins.left - tolerance ||
+            rect.right > width - margins.right + tolerance ||
+            rect.top < margins.top - tolerance ||
+            rect.bottom > height - margins.bottom + tolerance)
+        ) {
+          issues.push({
+            code: "entity-safe-area",
+            severity: "warning",
+            target: entity.id,
+            message: `Protected entity "${entity.id}" extends outside the safe area`,
+            hint: "Move or scale the entity, or adjust the camera so the protected subject stays inside the safe area.",
+            time,
+            until: time,
+          });
+        }
       }
     }
 
     return issues;
+  };
+
+  const probe = (): RuntimeProbe => {
+    const measurements = measureTargets(false);
+    const overlays: RuntimeProbeOverlay[] = overlayRecords.map((record) => {
+      const measured = measurements.overlays[record.index];
+      if (!measured || record.opacity <= 0.05) {
+        return {
+          id: record.overlay.id,
+          opacity: record.opacity,
+          present: false,
+          inFrame: false,
+          visible: false,
+          rect: null,
+        };
+      }
+      const inFrame = !measured.outside;
+      return {
+        id: record.overlay.id,
+        opacity: record.opacity,
+        present: true,
+        inFrame,
+        visible: inFrame,
+        rect: measured.rect,
+        text: record.overlay.text,
+        color: measured.color,
+        fontSizePx: measured.fontSizePx,
+        fontWeight: measured.fontWeight,
+        clipped: measured.clipped,
+        contrast: measured.contrast,
+      };
+    });
+
+    const captions: RuntimeProbeCaption[] = captionRecords.map((record) => {
+      const measured = measurements.captions[record.index];
+      if (!record.active || !measured) {
+        return {
+          id: record.caption.id,
+          text: record.caption.text,
+          start: record.caption.start,
+          end: record.caption.end,
+          present: false,
+          inFrame: false,
+          visible: false,
+          rect: null,
+        };
+      }
+      const inFrame = !measured.outside;
+      return {
+        id: record.caption.id,
+        text: record.caption.text,
+        start: record.caption.start,
+        end: record.caption.end,
+        present: true,
+        inFrame,
+        visible: inFrame,
+        rect: measured.rect,
+        clipped: measured.clipped,
+        contrast: measured.contrast,
+      };
+    });
+
+    const frustum = cameraFrustum();
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    const corner = new THREE.Vector3();
+    const worldPosition = new THREE.Vector3();
+    const entities: RuntimeProbeEntity[] = entityOrder.map((record) => {
+      const entity = record.entity;
+      record.object.getWorldPosition(worldPosition);
+      const position: [number, number, number] = [worldPosition.x, worldPosition.y, worldPosition.z];
+      if (entity.type === "group") {
+        return {
+          id: entity.id,
+          type: entity.type,
+          opacity: 1,
+          present: false,
+          inFrame: true,
+          visible: false,
+          position,
+        };
+      }
+      const present = record.object.visible && record.opacity > 0.05;
+      box.setFromObject(record.object);
+      const inFrame = !box.isEmpty() && frustum.intersectsBox(box);
+      const rect = box.isEmpty() ? null : entityScreenRect(record, box, corner);
+      return {
+        id: entity.id,
+        type: entity.type,
+        opacity: record.opacity,
+        present,
+        inFrame,
+        visible: present && inFrame,
+        position,
+        rect,
+      };
+    });
+
+    return { time: currentTime, width, height, overlays, captions, entities };
   };
 
   const info = (): RuntimeInfo => {
@@ -990,5 +1520,5 @@ export async function mount(
 
   renderAt(0);
 
-  return { renderAt, check, info, destroy };
+  return { renderAt, check, probe, info, destroy };
 }

@@ -117,6 +117,7 @@
       event.preventDefault();
       for (const item of tabs) item.tabIndex = item === next ? 0 : -1;
       next.focus();
+      selectTab(next);
     });
 
     poster.addEventListener("click", launch);

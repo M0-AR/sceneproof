@@ -6,7 +6,7 @@
   <title>Neural Launch Lab — SceneProof live demo</title>
   <meta name="description" content="Play the SceneProof Neural Launch Lab: a real Three.js network that grows as you answer beginner-to-pro questions about scenes, checks, renders, and MCP.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css?v=7">
+  <link rel="stylesheet" href="app.css?v=8">
 </head>
 <body>
   <header class="app-nav">
@@ -15,7 +15,7 @@
       <div class="crumb"><span>Live product</span><b>Neural Launch Lab</b></div>
     </div>
     <div class="app-nav-right">
-      <span class="app-pill" id="lab-status">WebGL scene ready</span>
+      <span class="app-pill" id="lab-status" role="status" aria-live="polite" aria-atomic="true">WebGL scene ready</span>
       <a class="app-link" href="../preview.html" target="_top">Back to overview</a>
       <a class="app-link solid" href="quiz.html">Quick quiz</a>
     </div>
@@ -36,14 +36,14 @@
     <div class="lab-grid">
       <div>
         <section class="lab-stage-wrap" aria-label="Interactive 3D neural network">
-          <div id="lab-stage" class="lab-stage"></div>
+          <div id="lab-stage" class="lab-stage" tabindex="0" aria-label="3D network viewport. Drag to orbit, scroll to zoom, or use arrow keys and plus or minus." aria-describedby="lab-controls-hint"></div>
           <div class="lab-hud-top">
             <span class="badge" id="lab-level">Beginner</span>
             <span class="badge" id="lab-nodes">10 nodes</span>
             <span class="badge" id="lab-edges">21 edges</span>
           </div>
           <div class="lab-hud-bottom">
-            <span>Drag to orbit · scroll to zoom</span>
+            <span id="lab-controls-hint">Drag or arrow keys to orbit · scroll or +/− to zoom</span>
             <span class="lab-legend"><i class="dot cyan"></i>scene <i class="dot violet"></i>runtime <i class="dot pink"></i>render <i class="dot lime"></i>proof</span>
           </div>
           <div class="lab-fallback" id="lab-fallback" hidden>
@@ -70,7 +70,7 @@
             <span>Score</span><strong id="quiz-score">0</strong>
             <span>Correct</span><strong id="quiz-streak">0 / 8</strong>
           </div>
-          <h3 id="question-title">Loading question…</h3>
+          <h3 id="question-title" tabindex="-1">Loading question…</h3>
           <div id="question-options" class="lab-options"></div>
           <div id="quiz-feedback" class="lab-feedback" role="status" aria-live="polite" hidden></div>
           <div class="lab-actions">

@@ -9,8 +9,15 @@ const toolLabels = {
   get_schema: "read",
   validate_scene: "read",
   check_scene: "read",
+  verify_scene: "read",
+  import_captions: "read",
+  verify_artifact: "read",
   render_still: "write",
   render_video: "write",
+  patch_scene: "write",
+  fix_scene: "write",
+  export_scene: "write",
+  export_captions: "write",
 };
 
 function shortJson(value, max = 120) {
@@ -22,7 +29,14 @@ function summarizeCall(call) {
   const result = call.result ?? {};
   if (call.tool === "validate_scene") return `ok: ${result.ok} · ${result.issues?.length ?? 0} issues`;
   if (call.tool === "check_scene") return `ok: ${result.ok} · ${result.samples} samples · ${result.warnings?.length ?? 0} warnings`;
+  if (call.tool === "verify_scene") return `ok: ${result.ok} · ${result.passed} passed · ${result.failed} failed · ${result.samples} samples`;
   if (call.tool === "render_still") return `ok: ${result.ok} · ${result.width} × ${result.height} · ${Math.round((result.bytes ?? 0) / 1024)} KB`;
+  if (call.tool === "patch_scene") return `ok: ${result.ok} · ${result.appliedSteps} applied · rolled back: ${result.rolledBack} · ${result.issues?.length ?? 0} issues`;
+  if (call.tool === "fix_scene") return `ok: ${result.ok} · ${result.applied?.length ?? 0} fixes · ${result.remainingIssues?.length ?? 0} remaining`;
+  if (call.tool === "export_scene") return `ok: ${result.ok} · ${result.mode} · ${result.presets?.length ?? 0} presets · ${result.captions?.length ?? 0} captions`;
+  if (call.tool === "export_captions") return `ok: ${result.ok} · ${String(result.format ?? "").toUpperCase()} · ${result.cues} cues · ${result.bytes} B`;
+  if (call.tool === "import_captions") return `ok: ${result.ok} · ${result.captions?.length ?? 0} captions`;
+  if (call.tool === "verify_artifact") return `ok: ${result.ok} · ${result.checkedSubjects} subjects · ${result.issues?.length ?? 0} issues`;
   return shortJson(result, 80);
 }
 
@@ -121,6 +135,7 @@ async function init() {
       "",
       "node dist/cli.js validate examples/launch.json",
       "node dist/cli.js check examples/launch.json --strict",
+      "node dist/cli.js verify examples/launch.json --expect examples/launch.expect.json",
       "node dist/cli.js still examples/launch.json --time 3.2 -o out/aura.png",
       "node dist/cli.js render examples/launch.json -o out/aura.mp4 --strict",
     ].join("\n");

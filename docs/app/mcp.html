@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MCP server — SceneProof live demo</title>
-  <meta name="description" content="The real SceneProof Model Context Protocol server: five tools, a captured stdio session, and a still rendered through the MCP call path.">
+  <meta name="description" content="The real SceneProof Model Context Protocol server: twelve tools for validation, verification, exports, captions, transactional patches, manifests, and rendering, plus a captured stdio session and still.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css?v=7">
+  <link rel="stylesheet" href="app.css?v=8">
 </head>
 <body>
   <header class="app-nav">
@@ -15,7 +15,7 @@
       <div class="crumb"><span>Live product</span><b>MCP</b></div>
     </div>
     <div class="app-nav-right">
-      <span class="app-pill" id="mcp-status">5 tools · stdio</span>
+      <span class="app-pill" id="mcp-status">12 tools · stdio</span>
       <a class="app-link" href="../preview.html" target="_top">Back to overview</a>
       <a class="app-link solid" href="studio.html">Open studio</a>
     </div>
@@ -25,7 +25,7 @@
     <div class="app-heading">
       <div>
         <h1>MCP server</h1>
-        <p>One stdio server exposes the whole pipeline to an agent: schema, validation, runtime checks, stills, and video. The session below was captured from a real <code>sceneproof mcp</code> process.</p>
+        <p>One stdio server exposes the whole pipeline to an agent: schema, validation, runtime checks, brief verification, transactional patches and structured fixes, stills, video, export presets, captions, and artifact manifests. The session below was captured from a real <code>sceneproof mcp</code> process.</p>
       </div>
       <div class="app-heading-actions">
         <button class="btn-app" type="button" data-copy-value="node dist/cli.js mcp">Copy launch command</button>
@@ -40,7 +40,7 @@
           <div class="mcp-terminal" id="mcp-terminal" role="log" aria-label="Captured MCP session">
             <div class="terminal-line"><span class="terminal-time">00.000</span><span class="terminal-cmd">$ node dist/cli.js mcp</span></div>
             <div class="terminal-line"><span class="terminal-time">00.012</span><span class="terminal-out">sceneproof 0.1.0 · stdio transport ready</span></div>
-            <div class="terminal-line"><span class="terminal-time">00.018</span><span class="terminal-out">tools/list → get_schema, validate_scene, check_scene, render_still, render_video</span></div>
+            <div class="terminal-line"><span class="terminal-time">00.018</span><span class="terminal-out">tools/list → get_schema, validate_scene, check_scene, verify_scene, render_still, render_video, patch_scene, fix_scene, export_scene, export_captions, import_captions, verify_artifact</span></div>
             <div id="session-lines"></div>
           </div>
           <div class="mcp-terminal-foot">
@@ -63,7 +63,7 @@
 
       <aside>
         <section class="panel">
-          <div class="panel-head"><h2>Tools</h2><span class="badge ok">5 registered</span></div>
+          <div class="panel-head"><h2>Tools</h2><span class="badge ok">12 registered</span></div>
           <div class="panel-body">
             <div class="tool-list" id="tool-list"></div>
           </div>
@@ -89,14 +89,14 @@
           <div class="panel-head"><h2>Server facts</h2><span class="hint">captured locally</span></div>
           <div class="proof-stats mcp-facts">
             <div><span>Transport</span><b>stdio</b></div>
-            <div><span>Tools</span><b>5</b></div>
+            <div><span>Tools</span><b>12</b></div>
             <div><span>Protocol</span><b>MCP</b></div>
             <div><span>Version</span><b>0.1.0</b></div>
             <div><span>Node</span><b id="fact-node">—</b></div>
             <div><span>Browser</span><b id="fact-browser">—</b></div>
           </div>
           <div class="panel-body mcp-notes">
-            <p>Output and asset paths are resolved inside the server working directory, with symlink checks. A scene with model entities requires <code>assetDir</code>.</p>
+            <p>Scenes are passed as JSON objects. Output, export, and asset paths are confined inside the server working directory with symlink checks. A scene with model entities requires <code>assetDir</code>. Patches roll back on failure; manifests can be rechecked later with <code>verify_artifact</code>.</p>
             <div class="hash-table">
               <div class="hash-table-row"><span>Session</span><code>mcp.session.json</code><a href="../assets/mcp.session.json" target="_blank" rel="noopener" aria-label="Open captured session JSON">↗</a></div>
               <div class="hash-table-row"><span>Schema</span><code>scene.schema.json</code><a href="../assets/scene.schema.json" target="_blank" rel="noopener" aria-label="Open scene schema">↗</a></div>

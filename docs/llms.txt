@@ -1,0 +1,96 @@
+# SceneProof agent guide
+
+SceneProof is a local-first, proof-oriented 3D motion renderer. It turns one strict JSON scene into a validated PNG still or H.264 MP4, with runtime checks, brief verification, export presets, captions, transactional JSON Patch edits, reports, and verifiable SHA-256 manifests. It is not a video editor, code sandbox, audio tool, or general 3D engine.
+
+## Use SceneProof when
+
+- You need a deterministic, inspectable render loop for a declarative 3D product or launch video.
+- You want strict validation before a browser opens, browser checks before frames encode, and proof artifacts after rendering.
+- You need square/vertical/custom exports, safe-area enforcement, captions, or atomic scene repairs.
+
+## Setup and orientation
+
+```bash
+npm install
+npx playwright install chromium
+npm run build
+node dist/cli.js --version
+node dist/cli.js schema --out scene.schema.json
+```
+
+Requires Node.js >=22.18, Chromium for Playwright, and system FFmpeg with libx264. No Rust toolchain or GPU is required. The scene schema is JSON Schema draft 2020-12; every input object is strict and rejects unknown fields.
+
+Minimal valid scene example: `examples/launch.json` (1280x720, 30 fps, 8 s, 18 entities, 4 overlays, 13 tracks). Expectations example: `examples/launch.expect.json` (8 checks). Captions and exports are optional `captions` and `exports` arrays; `export` requires at least one export preset. Inspect `docs/assets/scene.schema.json` for exact fields and defaults.
+
+## Agent workflow
+
+1. Read `get_schema` or `scene.schema.json`; generate a strict version 1 scene.
+2. Call `validate_scene` (or `sceneproof validate scene.json --json`). Fix all `severity: "error"` issues first; use JSON Pointer `path`, `code`, `hint`, and `suggestedPatch`.
+3. Call `check_scene` (or `check --strict --json`). Inspect runtime warnings for overlays, captions, contrast, safe areas, overlap, and entities.
+4. For failed edits or invalid scenes, prefer `fix_scene`/`fix` for structured `suggestedPatch` repairs or `patch_scene`/`patch` for atomic RFC 6902 JSON Patch updates. Both validate each step; patch transactions roll back on any failure and write no partial output.
+5. Use `verify_scene` (or `verify --expect ...`) against explicit visibility/framing/order/movement expectations.
+6. Inspect a cheap still with `render_still`; then render video with `render_video`, or render multiple formats with `export_scene`.
+7. Check `out/*.manifest.json` later with `verify_artifact`; the verifier rechecks files, byte sizes, SHA-256 hashes, and path safety.
+
+## CLI commands
+
+```text
+sceneproof validate <scene.json> [--json]
+sceneproof check <scene.json> [--strict] [--samples-per-second N] [--width N --height N] [--json]
+sceneproof verify <scene.json> --expect <expectations.json> [--trace] [--json]
+sceneproof still <scene.json> -o <image.png> [--time S] [--width N --height N] [--json]
+sceneproof render <scene.json> -o <video.mp4> [--strict] [--keep-frames] [--json]
+sceneproof export <scene.json> --out <dir> [--mode stills|videos] [--time S] [--strict] [--json]
+sceneproof patch <scene.json> --patch <patch.json> [-o <scene.json>] [--dry-run] [--strict] [--json]
+sceneproof fix <scene.json> [--expect <file>] [-o <scene.json>] [--max-rounds N] [--dry-run] [--json]
+sceneproof captions <scene.json> -o <captions.srt|captions.vtt|scene.json> [--from <captions.srt|captions.vtt>] [--json]
+sceneproof verify-artifact <manifest.json> [--json]
+sceneproof preview <scene.json> [--port N]
+sceneproof mcp
+```
+
+Exit codes: 0 success, 1 validation/check/verify/artifact/rendering failure, 2 usage error. Prefer `--json` in automation. `render` writes `<name>.mp4`, `<name>.proof.png`, `<name>.report.json`, `<name>.manifest.json`. `export` writes per-preset outputs and `export.manifest.json`.
+
+Patch input is either an RFC 6902 operation array or labeled steps `[{ "label": "...", "patch": [...] }]`. `patch` writes back to the input file if `-o` is omitted; use `--dry-run` to inspect. `fix` writes only when `ok` and scene changed. `export --mode stills` defaults to scene midpoint or `--time`; `--mode videos` rejects `--time` and renders each preset's full timeline.
+
+## MCP server (stdio)
+
+Start with `node dist/cli.js mcp`. Scenes are passed as JSON objects (not file paths). Outputs and `assetDir` are relative to the server working directory and confined with symlink checks; model scenes require `assetDir`.
+
+Read-only tools: `get_schema`, `validate_scene`, `check_scene`, `verify_scene`, `import_captions`, `verify_artifact`.
+Write tools: `render_still`, `render_video`, `patch_scene`, `fix_scene`, `export_scene`, `export_captions`.
+
+Key arguments:
+
+- `check_scene`: `scene`, optional `strict`, `samplesPerSecond` (0.25-30, default 4), `width`, `height`, `safeArea`, `assetDir`.
+- `verify_scene`: `scene`, `expectations`, optional `samplesPerSecond`, `width`, `height`, `assetDir`.
+- `patch_scene`: `scene`, either `patch` or `steps`, optional `strict`, `output`, `assetDir`.
+- `fix_scene`: `scene`, optional `expectations`, `maxSteps` (default 100), `output`, `assetDir`.
+- `export_scene`: `scene`, `outputDir`, optional `mode` (`stills` default, `videos`), `time`, `strict`, `assetDir`.
+- `render_still`: `scene`, `output`, optional `time` (default 0), `width`, `height`, `assetDir`.
+- `render_video`: `scene`, `output`, optional `strict`, `samplesPerSecond`, `width`, `height`, `assetDir`.
+- `export_captions`: `scene`, `output` ending in `.srt` or `.vtt`.
+- `import_captions`: raw SRT/VTT `content`, optional `format`.
+- `verify_artifact`: `manifest` path.
+
+Structured failures return normal JSON with `ok: false` and issues; inspect `isError`, `ok`, `issues`, `remainingIssues`, and `rolledBack`.
+
+## Key constraints
+
+- Scene is data only: no custom shaders, scripts, HTML overlays, plugins, or external network access.
+- Canvas/export dimensions: even integers 16-4096; fps 1-120; duration <= 600 s; total frames <= 36,000.
+- Entities <= 500, overlays <= 100, tracks <= 1000 (<= 2,000 keys/track), captions <= 500, export presets <= 12.
+- Safe-area insets default 0.05 each (range 0-0.45); opposite sums must stay below 0.9; protected `entityIds` must reference mesh/model IDs, not groups.
+- Captions cannot overlap; each cue must meet duration, CPS, and line-length limits. Export writes SRT/VTT when captions exist; video renders burn active captions into pixels.
+- Runtime warnings: `overlay-offscreen`, `overlay-safe-area`, `overlay-clipped`, `overlay-contrast`, `overlay-overlap`, `caption-offscreen`, `caption-safe-area`, `caption-clipped`, `caption-contrast`, `entity-offscreen`, `entity-safe-area`. Contrast follows WCAG minima (4.5:1 normal, 3:1 large) and samples rendered pixels.
+- Output is deterministic for a pinned environment, not guaranteed byte-identical across machines. Check the recorded environment and hashes.
+
+## Progressive disclosure
+
+- Compact overview and commands: this file.
+- Human overview, examples, quick start, and guide: `README.md`.
+- Machine scene contract: `docs/assets/scene.schema.json` or `schema --out`.
+- Working scene and brief: `examples/launch.json`, `examples/launch.expect.json`.
+- Real rendered artifacts and browser-check data: `docs/assets/launch.mp4`, `launch.proof.png`, `launch.report.json`, `launch.manifest.json`, `check.json`, and `launch.verify.json`.
+- Full research, measurements, and security notes: `REPORT.md`.
+- Captured real MCP session: `docs/assets/mcp.session.json`.

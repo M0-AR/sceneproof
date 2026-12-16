@@ -10,6 +10,8 @@ const state = {
   loop: true,
   filter: "all",
   lastFrame: 0,
+  verify: null,
+  expectations: [],
 };
 
 const colors = ["cyan", "violet", "pink", "lime"];
@@ -264,10 +266,62 @@ function buildTargets(scene, report) {
   });
 }
 
+function expectationTime(id, result) {
+  const item = state.expectations.find((expectation) => expectation.id === id);
+  if (!item) return 0;
+  if (item.type === "visible" || item.type === "hidden" || item.type === "moves" || item.type === "staysInFrame") {
+    return Array.isArray(item.during) ? item.during[0] : 0;
+  }
+  if (item.type === "appearsBefore" && Array.isArray(result?.trace)) {
+    return result.trace.find((entry) => entry.then)?.t ?? 0;
+  }
+  return 0;
+}
+
+function renderBrief(verify, expectations) {
+  const list = $("#brief-list");
+  const badge = $("#brief-badge");
+  list.innerHTML = "";
+  const byId = new Map(verify.results.map((result) => [result.id, result]));
+  badge.className = `badge ${verify.ok ? "ok" : "err"}`;
+  badge.textContent = `${verify.passed} / ${verify.passed + verify.failed} pass`;
+  expectations.forEach((expectation) => {
+    const result = byId.get(expectation.id);
+    if (!result) return;
+    const card = document.createElement("article");
+    card.className = `brief-card${result.ok ? "" : " fail"}`;
+    card.setAttribute("role", "listitem");
+    const time = expectationTime(expectation.id, result);
+    const traceCount = Array.isArray(result.trace) ? result.trace.length : 0;
+    card.innerHTML = `
+      <div class="brief-card-head">
+        <code>${expectation.id}</code>
+        <span class="badge ${result.ok ? "ok" : "err"}">${result.ok ? "pass" : "fail"}</span>
+      </div>
+      <p><b>${result.expected}</b></p>
+      <p>${result.actual}</p>
+      <small>${expectation.type} · ${traceCount} trace samples · ${result.ok ? "✓ matched" : "✗ mismatch"}</small>
+      <button class="btn-app" type="button">Jump to ${time.toFixed(2)}s</button>`;
+    card.querySelector("button").addEventListener("click", () => {
+      state.playing = false;
+      updatePlayIcon();
+      setTime(time);
+      positionPlayhead();
+    });
+    list.appendChild(card);
+  });
+}
+
 async function init() {
   try {
     state.scene = await fetchJSON("../assets/launch.json");
     const report = await fetchJSON("../assets/launch.report.json");
+    const [expectations, verify] = await Promise.all([
+      fetchJSON("../assets/launch.expect.json"),
+      fetchJSON("../assets/launch.verify.json"),
+    ]);
+    state.expectations = expectations.expectations ?? [];
+    state.verify = verify;
     const totalKeys = state.scene.tracks.reduce((sum, track) => sum + track.keys.length, 0);
     $("#scene-title").textContent = state.scene.meta.title;
     $("#scene-meta").textContent = `${state.scene.canvas.width} × ${state.scene.canvas.height} · ${state.scene.duration.toFixed(2)}s · ${state.scene.fps} fps`;
@@ -284,6 +338,7 @@ async function init() {
     const first = state.scene.tracks.findIndex((track) => track.target === "aura" && track.property === "position");
     selectKey(first >= 0 ? first : 0, 0);
     setTime(state.scene.tracks[first >= 0 ? first : 0].keys[0].t);
+    renderBrief(verify, state.expectations);
     updatePlayIcon();
     requestAnimationFrame(tick);
     window.addEventListener("resize", positionPlayhead);

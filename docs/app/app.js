@@ -1,18 +1,37 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-function showToast(message) {
+function ensureToast() {
   let toast = $(".toast");
   if (!toast) {
     toast = document.createElement("div");
     toast.className = "toast";
     toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.setAttribute("aria-atomic", "true");
     document.body.appendChild(toast);
   }
+  if (!toast.dataset.dismissible) {
+    toast.dataset.dismissible = "true";
+    toast.title = "Dismiss message";
+    toast.addEventListener("click", () => dismissToast());
+  }
+  return toast;
+}
+
+function dismissToast() {
+  const toast = $(".toast");
+  if (!toast) return;
+  clearTimeout(showToast.timer);
+  toast.classList.remove("show");
+}
+
+function showToast(message) {
+  const toast = ensureToast();
+  clearTimeout(showToast.timer);
   toast.textContent = message;
   toast.classList.add("show");
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+  showToast.timer = setTimeout(dismissToast, 5000);
 }
 
 async function copyText(text, message = "Copied to clipboard") {
@@ -101,10 +120,11 @@ async function fetchJSON(url) {
 }
 
 window.SceneProofApp = {
-  $, $$, showToast, copyText, initCopyButtons, initTabGroups, initSwitches, initYear, formatTime, clamp, fetchJSON,
+  $, $$, showToast, dismissToast, copyText, initCopyButtons, initTabGroups, initSwitches, initYear, formatTime, clamp, fetchJSON,
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+  ensureToast();
   initCopyButtons();
   initTabGroups();
   initSwitches();

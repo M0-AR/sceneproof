@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "kind": "sceneproof.manifest",
+  "tool": {
+    "name": "sceneproof",
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-12-16T16:12:27.045Z",
+  "buildDefinition": {
+    "sceneSha256": "ba785f2c86e43e63edc7640e283f8d04e71dbbb7fcf9077a8162062e24698f07",
+    "scene": {
+      "title": "AURA One — Sound in full dimension",
+      "version": 1,
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "duration": 8,
+      "entities": 18,
+      "overlays": 4,
+      "tracks": 13,
+      "captions": 0
+    },
+    "options": {
+      "strict": true,
+      "samplesPerSecond": 4
+    }
+  },
+  "builder": {
+    "sceneproof": "0.1.0",
+    "node": "v24.15.0",
+    "platform": "linux",
+    "arch": "x64",
+    "playwright": "1.66.0",
+    "browser": "160.0.8195.19",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+    "runtime": {
+      "three": "187",
+      "width": 1280,
+      "height": 720,
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "maxTextureSize": 8192
+    },
+    "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers"
+  },
+  "check": {
+    "ok": true,
+    "strict": true,
+    "samples": 33,
+    "warnings": []
+  },
+  "subjects": [
+    {
+      "name": "video",
+      "kind": "video",
+      "file": "launch.mp4",
+      "bytes": 546556,
+      "sha256": "a73cc8dc23bbf090cb5ebf4b5b6dd3a340aaa740f9c9755b72858a82b39b4cd7",
+      "mediaType": "video/mp4",
+      "metadata": {
+        "width": 1280,
+        "height": 720,
+        "fps": 30,
+        "frames": 240,
+        "duration": 8
+      }
+    },
+    {
+      "name": "proof",
+      "kind": "proof",
+      "file": "launch.proof.png",
+      "bytes": 404786,
+      "sha256": "cabc827cc6c1329c90a4f1e95dd10963f7d9980ba710b8627d3e7f816c50eba8",
+      "mediaType": "image/png",
+      "metadata": {
+        "tiles": 6
+      }
+    },
+    {
+      "name": "scene",
+      "kind": "other",
+      "file": "launch.json",
+      "bytes": 22905,
+      "sha256": "ba785f2c86e43e63edc7640e283f8d04e71dbbb7fcf9077a8162062e24698f07",
+      "mediaType": "application/json"
+    },
+    {
+      "name": "report",
+      "kind": "report",
+      "file": "launch.report.json",
+      "bytes": 2005,
+      "sha256": "9b0e55e60663f41c10647f1b77cc3b9d0ae0fa1ffb032b77ae2b5f6cb4b0ed86",
+      "mediaType": "application/json"
+    },
+    {
+      "name": "check",
+      "kind": "report",
+      "file": "check.json",
+      "bytes": 957,
+      "sha256": "b53a235cd0f1c0291e8793772a8185bfccd37bb84542eaebbdfaf83940ca1466",
+      "mediaType": "application/json"
+    },
+    {
+      "name": "verify",
+      "kind": "report",
+      "file": "launch.verify.json",
+      "bytes": 21257,
+      "sha256": "fce40cb00bc74c13248f2881bfa7db726d3b7863bd09b54458151e71fa5a1785",
+      "mediaType": "application/json"
+    }
+  ]
+}

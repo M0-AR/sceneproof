@@ -1,6 +1,14 @@
 export * from "./schema.js";
 export * from "./validate.js";
+export * from "./verify.js";
 export * from "./renderer.js";
+export * from "./patch.js";
+export * from "./transaction.js";
+export * from "./captions.js";
+export * from "./contrast.js";
+export * from "./fix.js";
+export * from "./artifact.js";
+export type * from "./probe.js";
 export { startSceneServer } from "./server.js";
 export type { SceneServer, SceneServerOptions } from "./server.js";
 export type { EaseName } from "./shared/easing.js";

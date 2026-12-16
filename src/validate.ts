@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { captionCps, normalizeCaptionText, wrapCaptionText } from "./captions.js";
+import type { JsonPatchOperation } from "./patch.js";
 import {
   MAX_FRAMES,
   SceneSchema,
@@ -20,6 +22,8 @@ export interface Issue {
   target?: string;
   time?: number;
   until?: number;
+  document?: "scene" | "expectations";
+  suggestedPatch?: JsonPatchOperation[];
 }
 
 export interface ValidateOptions {
@@ -90,13 +94,17 @@ function zodCode(issue: z.core.$ZodIssue): string {
 function flattenZodIssue(issue: z.core.$ZodIssue): Issue[] {
   const basePath = issue.path.map(String);
   if (issue.code === "unrecognized_keys") {
-    return issue.keys.map((key) => ({
-      code: "schema.unknown_property",
-      severity: "error" as const,
-      path: toPointer([...basePath, key]),
-      message: `Unknown property "${key}"`,
-      hint: "Remove it or check the spelling against `sceneproof schema`.",
-    }));
+    return issue.keys.map((key) => {
+      const pointer = toPointer([...basePath, key]);
+      return {
+        code: "schema.unknown_property",
+        severity: "error" as const,
+        path: pointer,
+        message: `Unknown property "${key}"`,
+        hint: "Remove it or check the spelling against `sceneproof schema`.",
+        suggestedPatch: [{ op: "remove" as const, path: pointer }],
+      };
+    });
   }
   if (issue.code === "invalid_union") {
     const nested = issue.errors.flat().flatMap((inner) => flattenZodIssue(inner));
@@ -112,12 +120,20 @@ function flattenZodIssue(issue: z.core.$ZodIssue): Issue[] {
       return unique.slice(0, 6);
     }
   }
+  const pointer = toPointer(basePath);
+  const raw = issue as unknown as Record<string, unknown>;
+  const bound = issue.code === "too_small" || issue.code === "too_big" ? (raw.minimum ?? raw.maximum) : undefined;
+  const suggestedPatch =
+    raw.origin === "number" && typeof bound === "number" && raw.inclusive !== false && pointer !== ""
+      ? [{ op: "replace" as const, path: pointer, value: bound }]
+      : undefined;
   return [
     {
       code: zodCode(issue),
       severity: "error",
-      path: toPointer(basePath),
+      path: pointer,
       message: issue.message,
+      ...(suggestedPatch ? { suggestedPatch } : {}),
     },
   ];
 }
@@ -468,10 +484,223 @@ function semanticIssues(scene: Scene, options: ValidateOptions): Issue[] {
     });
   });
 
+  scene.captions.forEach((caption, index) => {
+    const base = `/captions/${index}`;
+    if (caption.end <= caption.start) {
+      issues.push({
+        code: "caption.time_order",
+        severity: "error",
+        path: `${base}/end`,
+        message: `Caption end ${caption.end}s must be greater than start ${caption.start}s`,
+      });
+    }
+    if (caption.end > scene.duration) {
+      issues.push({
+        code: "caption.time_out_of_bounds",
+        severity: "error",
+        path: `${base}/end`,
+        message: `Caption ends at ${caption.end}s, after the scene ends at ${scene.duration}s`,
+      });
+    }
+
+    if (caption.words) {
+      const expected = normalizeCaptionText(caption.text);
+      const actual = normalizeCaptionText(caption.words.map((word) => word.text).join(" "));
+      if (actual !== expected) {
+        issues.push({
+          code: "caption.words_mismatch",
+          severity: "error",
+          path: `${base}/words`,
+          message: "Caption word texts do not join to the caption text",
+          hint: "Keep word.text values in order; joined with spaces they must equal the caption text.",
+        });
+      }
+      let previousEnd = caption.start;
+      caption.words.forEach((word, wordIndex) => {
+        const wordBase = `${base}/words/${wordIndex}`;
+        if (word.end <= word.start) {
+          issues.push({
+            code: "caption.word_time_order",
+            severity: "error",
+            path: `${wordBase}/end`,
+            message: `Word end ${word.end}s must be greater than start ${word.start}s`,
+          });
+        }
+        if (word.start < caption.start - 0.001 || word.end > caption.end + 0.001) {
+          issues.push({
+            code: "caption.word_time_out_of_bounds",
+            severity: "error",
+            path: wordBase,
+            message: `Word "${word.text}" (${word.start}-${word.end}s) falls outside caption time ${caption.start}-${caption.end}s`,
+          });
+        }
+        if (word.start < previousEnd - 0.001) {
+          issues.push({
+            code: "caption.words_order",
+            severity: "error",
+            path: `${wordBase}/start`,
+            message: `Word "${word.text}" starts at ${word.start}s before the previous word ends at ${previousEnd}s`,
+            hint: "Word timings must be sorted and must not overlap.",
+          });
+        }
+        previousEnd = word.end;
+      });
+    }
+
+    if (caption.end > caption.start && caption.end <= scene.duration) {
+      const duration = caption.end - caption.start;
+      if (duration < caption.minDuration && caption.words === undefined) {
+        issues.push({
+          code: "caption.min_duration",
+          severity: "error",
+          path: base,
+          message: `Caption "${caption.id}" lasts ${duration.toFixed(2)}s, below the ${caption.minDuration}s minimum`,
+          hint: "Extend the caption or raise minDuration if a shorter cue is intentional.",
+        });
+      }
+      const cps = captionCps(caption);
+      if (cps > caption.maxCps) {
+        issues.push({
+          code: "caption.cps",
+          severity: "error",
+          path: base,
+          message: `Caption "${caption.id}" reads at ${cps.toFixed(1)} characters per second (limit ${caption.maxCps})`,
+          hint: "Shorten the text, split the cue, or extend its duration.",
+        });
+      }
+      const lines = wrapCaptionText(caption.text, caption.maxCharsPerLine);
+      if (lines.length > caption.maxLines) {
+        issues.push({
+          code: "caption.lines",
+          severity: "error",
+          path: base,
+          message: `Caption "${caption.id}" needs ${lines.length} lines at ${caption.maxCharsPerLine} characters per line (limit ${caption.maxLines})`,
+          hint: "Shorten or split the caption, or increase maxLines/maxCharsPerLine.",
+        });
+      }
+      lines.forEach((line, lineIndex) => {
+        if (line.length > caption.maxCharsPerLine) {
+          issues.push({
+            code: "caption.line_length",
+            severity: "error",
+            path: base,
+            message: `Caption "${caption.id}" line ${lineIndex + 1} is ${line.length} characters (limit ${caption.maxCharsPerLine})`,
+            hint: "Break the long word or raise maxCharsPerLine.",
+          });
+        }
+      });
+    }
+  });
+
+  const sortedCaptions = scene.captions
+    .map((caption, index) => ({ caption, index }))
+    .filter(({ caption }) => caption.end > caption.start)
+    .sort((a, b) => a.caption.start - b.caption.start || a.index - b.index);
+  for (let i = 0; i < sortedCaptions.length; i++) {
+    const current = sortedCaptions[i]!;
+    for (let j = i + 1; j < sortedCaptions.length; j++) {
+      const next = sortedCaptions[j]!;
+      if (next.caption.start >= current.caption.end) break;
+      if (next.caption.start < current.caption.end && current.caption.start < next.caption.end) {
+        issues.push({
+          code: "caption.overlap",
+          severity: "error",
+          path: `/captions/${next.index}`,
+          message: `Caption "${next.caption.id}" overlaps caption "${current.caption.id}"`,
+          hint: "Only one caption can be shown at a time.",
+        });
+      }
+    }
+  }
+
+  const exportIds = new Set<string>();
+  scene.exports.forEach((preset, index) => {
+    const base = `/exports/${index}`;
+    if (exportIds.has(preset.id)) {
+      issues.push({
+        code: "export.duplicate",
+        severity: "error",
+        path: `${base}/id`,
+        message: `Duplicate export preset ID "${preset.id}"`,
+      });
+    }
+    exportIds.add(preset.id);
+    if (preset.width % 2 !== 0) {
+      const width = Math.max(16, preset.width - 1);
+      issues.push({
+        code: "export.odd_dimensions",
+        severity: "error",
+        path: `${base}/width`,
+        message: `Export preset "${preset.id}" width ${preset.width} must be even`,
+        suggestedPatch: [{ op: "replace", path: `${base}/width`, value: width }],
+      });
+    }
+    if (preset.height % 2 !== 0) {
+      const height = Math.max(16, preset.height - 1);
+      issues.push({
+        code: "export.odd_dimensions",
+        severity: "error",
+        path: `${base}/height`,
+        message: `Export preset "${preset.id}" height ${preset.height} must be even`,
+        suggestedPatch: [{ op: "replace", path: `${base}/height`, value: height }],
+      });
+    }
+    const fps = preset.fps ?? scene.fps;
+    if (scene.duration * fps > MAX_FRAMES) {
+      issues.push({
+        code: "export.too_many_frames",
+        severity: "error",
+        path: `${base}/fps`,
+        message: `Export preset "${preset.id}" at ${fps} fps produces ${Math.round(scene.duration * fps)} frames (limit ${MAX_FRAMES})`,
+        hint: "Lower the preset fps or shorten the scene.",
+      });
+    }
+    const { top, right, bottom, left } = preset.safeArea;
+    if (top + bottom >= 0.9 || left + right >= 0.9) {
+      issues.push({
+        code: "export.safe_area",
+        severity: "error",
+        path: `${base}/safeArea`,
+        message: `Safe area margins leave no usable content area`,
+        hint: "Keep top + bottom below 0.9 and left + right below 0.9.",
+      });
+    }
+    const protectedIds = new Set<string>();
+    preset.safeArea.entityIds.forEach((id, idIndex) => {
+      if (protectedIds.has(id)) {
+        issues.push({
+          code: "export.duplicate_entity",
+          severity: "error",
+          path: `${base}/safeArea/entityIds/${idIndex}`,
+          message: `Entity "${id}" is listed more than once in safeArea.entityIds`,
+        });
+      }
+      protectedIds.add(id);
+      const entity = entityById.get(id);
+      if (!entity) {
+        issues.push({
+          code: "export.unknown_entity",
+          severity: "error",
+          path: `${base}/safeArea/entityIds/${idIndex}`,
+          message: `Safe area entity "${id}" does not exist`,
+          hint: "Reference an entity ID from the scene.",
+        });
+      } else if (entity.type === "group") {
+        issues.push({
+          code: "export.group_entity",
+          severity: "error",
+          path: `${base}/safeArea/entityIds/${idIndex}`,
+          message: `Safe area entity "${id}" is a group and has no visible bounds`,
+          hint: "List the group's visible child entities instead.",
+        });
+      }
+    });
+  });
+
   return issues;
 }
 
-function mapZodIssues(error: z.ZodError): Issue[] {
+export function zodIssues(error: z.ZodError): Issue[] {
   const issues: Issue[] = [];
   for (const issue of error.issues) {
     issues.push(...flattenZodIssue(issue));
@@ -482,14 +711,15 @@ function mapZodIssues(error: z.ZodError): Issue[] {
 export function validateScene(input: unknown, options: ValidateOptions = {}): ValidationResult {
   const parsed = SceneSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, issues: mapZodIssues(parsed.error) };
+    return { ok: false, issues: zodIssues(parsed.error) };
   }
 
   const issues = semanticIssues(parsed.data, options);
-  if (issues.length > 0) {
+  const ok = !issues.some((issue) => issue.severity === "error");
+  if (!ok) {
     return { ok: false, issues };
   }
-  return { ok: true, scene: parsed.data, issues: [] };
+  return { ok: true, scene: parsed.data, issues };
 }
 
 export interface LoadedScene {

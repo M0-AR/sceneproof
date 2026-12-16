@@ -331,6 +331,7 @@ function nextQuestion() {
   }
   state.index += 1;
   renderQuestion();
+  $("#question-title").focus({ preventScroll: true });
 }
 
 function finish() {
@@ -356,6 +357,7 @@ function restart() {
   state.answered = false;
   if (network) buildNetwork();
   renderQuestion();
+  $("#question-title").focus({ preventScroll: true });
   $("#lab-status").textContent = "WebGL scene ready";
   $("#quiz-score").textContent = "0";
   $("#quiz-streak").textContent = `0 / ${questions.length}`;
@@ -401,6 +403,22 @@ function initPointer() {
     event.preventDefault();
     state.radius = clamp(state.radius + event.deltaY * 0.0035, 5, 14);
   }, { passive: false });
+  stage.addEventListener("keydown", (event) => {
+    const step = event.shiftKey ? 0.24 : 0.1;
+    let handled = true;
+    if (event.key === "ArrowLeft") state.azimuth += step;
+    else if (event.key === "ArrowRight") state.azimuth -= step;
+    else if (event.key === "ArrowUp") state.polar = clamp(state.polar - step, 0.55, 1.48);
+    else if (event.key === "ArrowDown") state.polar = clamp(state.polar + step, 0.55, 1.48);
+    else if (event.key === "+" || event.key === "=") state.radius = clamp(state.radius - 0.7, 5, 14);
+    else if (event.key === "-" || event.key === "_") state.radius = clamp(state.radius + 0.7, 5, 14);
+    else if (event.key === "Home") { state.azimuth = 0.18; state.polar = 1.28; state.radius = 7.6; }
+    else handled = false;
+    if (handled) {
+      event.preventDefault();
+      updateCamera();
+    }
+  });
 }
 
 $("#quiz-next").addEventListener("click", nextQuestion);

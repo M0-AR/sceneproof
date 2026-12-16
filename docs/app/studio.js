@@ -376,7 +376,7 @@ $("#run-check").addEventListener("click", () => {
   result.className = `result-box${issues.length ? " err" : ""}`;
   result.innerHTML = issues.length
     ? `<strong>${issues.length} runtime issue${issues.length === 1 ? "" : "s"}</strong><p>${issues.slice(0, 2).map((issue) => issue.message).join(" · ")}</p>`
-    : "<strong>0 runtime issues</strong><p>Safe margins, visibility, and frame readability pass at this timecode.</p>";
+    : "<strong>0 runtime issues</strong><p>All runtime rules pass at this timecode: layout, contrast, captions, and entities.</p>";
   showToast(issues.length ? `${issues.length} issue(s) found` : "Runtime check passed");
 });
 

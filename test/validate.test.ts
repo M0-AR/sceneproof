@@ -1,5 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { fixDocuments } from "../src/fix.js";
 import { sceneJsonSchema } from "../src/schema.js";
 import { formatIssue, loadSceneFile, validateScene } from "../src/validate.js";
 
@@ -184,6 +185,25 @@ describe("validateScene", () => {
     ]) {
       expect(codes.has(code), code).toBe(true);
     }
+  });
+});
+
+describe("fixDocuments", () => {
+  it("suggests numeric replacements for numeric bounds but not for strings", () => {
+    const result = fixDocuments({
+      duration: 2,
+      canvas: { width: 8, height: 108 },
+      overlays: [{ id: "o", text: "" }],
+    });
+    expect(result.ok).toBe(false);
+    expect(result.scene).toMatchObject({
+      canvas: { width: 16, height: 108 },
+      overlays: [{ id: "o", text: "" }],
+    });
+    expect(result.applied.some((step) => step.path === "/canvas/width")).toBe(true);
+    const remaining = result.remainingIssues.find((issue) => issue.path === "/overlays/0/text");
+    expect(remaining?.code).toBe("schema.too_small");
+    expect(remaining?.suggestedPatch).toBeUndefined();
   });
 });
 

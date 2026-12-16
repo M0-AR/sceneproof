@@ -1,20 +1,38 @@
 #!/usr/bin/env node
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { hashFileSha256, verifyArtifactManifest } from "./artifact.js";
+import { parseCaptionFile, cuesToCaptions, toSrt, toVtt } from "./captions.js";
+import { fixDocuments } from "./fix.js";
 import { runMcpServer } from "./mcp.js";
+import { JsonPatchSchema } from "./patch.js";
 import { packageVersion } from "./paths.js";
 import {
   CheckFailure,
   checkScene,
+  exportScene,
   renderStill,
   renderVideo,
+  verifyScene,
+  type ExportProgress,
   type RenderProgress,
 } from "./renderer.js";
 import { sceneJsonSchema, type Scene } from "./schema.js";
 import { startSceneServer } from "./server.js";
 import { summarizeScene } from "./summary.js";
-import { formatIssue, loadSceneFile, type Issue } from "./validate.js";
+import {
+  applyUpdateTransaction,
+  atomicWriteFile,
+  UpdateStepsSchema,
+  type UpdateStep,
+} from "./transaction.js";
+import { formatIssue, loadSceneFile, validateScene, type Issue } from "./validate.js";
+import {
+  loadExpectationsFile,
+  type ExpectationResult,
+  type ExpectationTracePoint,
+} from "./verify.js";
 
 class UsageError extends Error {}
 
@@ -23,14 +41,21 @@ const PARSE_OPTIONS = {
   version: { type: "boolean", short: "v" },
   json: { type: "boolean" },
   strict: { type: "boolean" },
+  trace: { type: "boolean" },
   "keep-frames": { type: "boolean" },
   output: { type: "string", short: "o" },
   out: { type: "string" },
+  expect: { type: "string" },
   time: { type: "string", short: "t" },
   width: { type: "string" },
   height: { type: "string" },
   "samples-per-second": { type: "string" },
   port: { type: "string" },
+  patch: { type: "string" },
+  "dry-run": { type: "boolean" },
+  "max-rounds": { type: "string" },
+  mode: { type: "string" },
+  from: { type: "string" },
 } as const;
 
 const USAGE = `SceneProof ${packageVersion()} - agent-native 3D motion rendering
@@ -38,19 +63,33 @@ const USAGE = `SceneProof ${packageVersion()} - agent-native 3D motion rendering
 Usage:
   sceneproof validate <scene.json> [--json]
   sceneproof check <scene.json> [--json] [--strict] [--samples-per-second N] [--width N --height N]
+  sceneproof verify <scene.json> --expect <expectations.json> [--json] [--trace] [--samples-per-second N] [--width N --height N]
   sceneproof still <scene.json> --output <image.png> [--time S] [--width N --height N] [--json]
   sceneproof render <scene.json> --output <video.mp4> [--strict] [--keep-frames] [--samples-per-second N] [--width N --height N] [--json]
+  sceneproof export <scene.json> --out <dir> [--mode stills|videos] [--time S] [--strict] [--samples-per-second N] [--json]
+  sceneproof patch <scene.json> --patch <patch.json> [--output <file>] [--dry-run] [--strict] [--json]
+  sceneproof fix <scene.json> [--output <file>] [--expect <expectations.json>] [--max-rounds N] [--dry-run] [--json]
+  sceneproof captions <scene.json> --output <captions.srt|captions.vtt> [--json]
+  sceneproof verify-artifact <manifest.json> [--json]
   sceneproof preview <scene.json> [--port N] [--json]
   sceneproof schema [--out <file.json>]
   sceneproof mcp
   sceneproof --help | --version
 
 Options:
-  -o, --output <path>        Output file for still or render
-  -t, --time <seconds>       Still timestamp (default 0)
+  -o, --output <path>        Output file for still, render, patch, fix, or captions
+  -t, --time <seconds>       Still timestamp or stills-export timestamp (default 0 for still, midpoint for export)
+      --out <dir>            Output directory for export (also used by schema)
+      --patch <file>         JSON Patch or update-steps file for patch
+      --mode <mode>          Export mode: stills (default) or videos
+      --dry-run              Validate/apply patch or fix without writing files
+      --max-rounds N         Maximum automatic fix rounds (default 100)
+      --from <file>          Caption source file for captions import
+      --expect <file>        Expectations JSON file for verify
       --width, --height N    Even output dimensions, 16-4096 (provide both)
       --samples-per-second N Timeline checks per second, 0.25-30 (default 4)
       --strict               Treat runtime check warnings as failures
+      --trace                Print per-sample traces for passing expectations (verify)
       --keep-frames          Keep rendered PNG frames next to the video
       --json                 Machine-readable JSON on stdout
       --out <file>           Write the JSON Schema to a file (schema command)
@@ -61,6 +100,7 @@ Options:
 Commands:
   validate   Check JSON syntax, schema, references, tracks, and model assets
   check      Mount in headless Chromium and sample the timeline for visibility warnings
+  verify     Sample the timeline and check brief expectations, with expected vs actual and trace
   still      Render one PNG frame
   render     Render PNG frames, encode H.264 MP4, and write proof sheet + report
   preview    Serve an interactive browser preview
@@ -70,8 +110,13 @@ Commands:
 Examples:
   sceneproof validate examples/launch.json
   sceneproof check examples/launch.json --strict
+  sceneproof verify examples/launch.json --expect examples/launch.expect.json
   sceneproof still examples/launch.json --time 2.5 -o out/launch.png
   sceneproof render examples/launch.json -o out/launch.mp4 --strict
+  sceneproof export examples/launch.json --out out/exports
+  sceneproof patch examples/launch.json --patch edits.json -o examples/launch.patched.json
+  sceneproof fix broken.json -o fixed.json
+  sceneproof captions examples/launch.json -o out/launch.vtt
   sceneproof preview examples/launch.json
 `;
 
@@ -265,6 +310,113 @@ async function commandCheck(
   return result.ok ? 0 : 1;
 }
 
+function formatNumber(value: number): string {
+  const rounded = Math.round(value * 10000) / 10000;
+  return String(Object.is(rounded, -0) ? 0 : rounded);
+}
+
+function formatTracePoint(point: ExpectationTracePoint): string {
+  const time = `${formatNumber(point.t)}s`;
+  if ("value" in point) return `${time} ${formatNumber(point.value)}`;
+  if ("first" in point) {
+    return `${time} first=${point.first ? "visible" : "hidden"} then=${point.then ? "visible" : "hidden"}`;
+  }
+  if (!point.present) return `${time} hidden`;
+  if (!point.inFrame) return `${time} out of frame`;
+  return `${time} visible`;
+}
+
+function printTrace(trace: ExpectationTracePoint[]): void {
+  if (trace.length === 0) return;
+  console.log("  trace:");
+  for (const point of trace) console.log(`    ${formatTracePoint(point)}`);
+}
+
+function printExpectationResults(results: ExpectationResult[], showTrace: boolean): void {
+  for (const result of results) {
+    if (result.ok) {
+      console.log(`PASS ${result.id} [${result.type}] ${result.expected} — ${result.actual}`);
+      if (showTrace) printTrace(result.trace);
+      continue;
+    }
+    console.log(`FAIL ${result.id} [${result.type}]`);
+    console.log(`  expected: ${result.expected}`);
+    console.log(`  actual: ${result.actual}`);
+    if (result.hint) console.log(`  hint: ${result.hint}`);
+    printTrace(result.trace);
+  }
+}
+
+async function commandVerify(
+  rest: string[],
+  values: {
+    json?: boolean;
+    trace?: boolean;
+    expect?: string;
+    width?: string;
+    height?: string;
+    "samples-per-second"?: string;
+  },
+): Promise<number> {
+  const file = scenePathFrom(rest, "verify");
+  if (values.expect === undefined || values.expect.trim() === "") {
+    throw new UsageError("--expect is required for this command");
+  }
+  const dims = parseDimensions(values);
+  const samplesPerSecond = parseSamples(values["samples-per-second"], 4);
+  const json = Boolean(values.json);
+  const trace = Boolean(values.trace);
+  const loaded = loadSceneFile(file, { checkAssets: true });
+  if (!loaded.ok || !loaded.scene) {
+    printValidationFailure(loaded, json);
+    return 1;
+  }
+  const expectations = loadExpectationsFile(values.expect, loaded.scene);
+  if (!expectations.ok || !expectations.expectations) {
+    if (json) {
+      printJson({
+        ok: false,
+        phase: "expectations",
+        file: loaded.file,
+        expectationsFile: expectations.file,
+        issues: expectations.issues,
+      });
+    } else {
+      printStaticIssues(expectations.issues, "Invalid expectations");
+      if (expectations.file) console.log(`File: ${expectations.file}`);
+    }
+    return 1;
+  }
+  const result = await verifyScene(loaded.scene, loaded.sceneDir, expectations.expectations, {
+    ...dims,
+    samplesPerSecond,
+  });
+  const summary = summarizeScene(loaded.scene);
+  if (json) {
+    printJson({
+      ok: result.ok,
+      phase: "verify",
+      file: loaded.file,
+      expectationsFile: expectations.file,
+      samples: result.samples,
+      passed: result.passed,
+      failed: result.failed,
+      summary,
+      results: result.results,
+      environment: result.environment,
+    });
+  } else {
+    const total = result.passed + result.failed;
+    console.log(
+      result.ok
+        ? `Verify passed: ${total} expectation${total === 1 ? "" : "s"} across ${result.samples} samples (0 failed).`
+        : `Verify failed: ${result.failed} of ${total} expectation${total === 1 ? "" : "s"} failed across ${result.samples} samples.`,
+    );
+    printExpectationResults(result.results, trace);
+  }
+  return result.ok ? 0 : 1;
+}
+
 async function commandStill(
   rest: string[],
   values: { json?: boolean; output?: string; time?: string; width?: string; height?: string },
@@ -375,6 +527,363 @@ async function commandRender(
   return 0;
 }
 
+async function readJsonFile(filePath: string, label: string): Promise<unknown> {
+  const absolute = path.resolve(filePath);
+  let text: string;
+  try {
+    text = await readFile(absolute, "utf8");
+  } catch (error) {
+    throw new Error(`Could not read ${label} file: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${label} file is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+async function commandPatch(
+  rest: string[],
+  values: {
+    json?: boolean;
+    strict?: boolean;
+    "dry-run"?: boolean;
+    output?: string;
+    patch?: string;
+    "samples-per-second"?: string;
+  },
+): Promise<number> {
+  const file = scenePathFrom(rest, "patch");
+  if (values.patch === undefined || values.patch.trim() === "") {
+    throw new UsageError("--patch is required for this command");
+  }
+  const json = Boolean(values.json);
+  const loaded = loadSceneFile(file, { checkAssets: true });
+  if (loaded.raw === undefined) {
+    printValidationFailure(loaded, json);
+    return 1;
+  }
+  const rawPatch = await readJsonFile(values.patch, "Patch");
+  let steps: UpdateStep[];
+  const direct = JsonPatchSchema.safeParse(rawPatch);
+  if (direct.success) {
+    steps = [{ patch: direct.data }];
+  } else {
+    const parsedSteps = UpdateStepsSchema.safeParse(rawPatch);
+    if (!parsedSteps.success) {
+      throw new Error(`Invalid patch file: ${parsedSteps.error.issues[0]?.message ?? "expected a JSON Patch array or update-steps list"}`);
+    }
+    steps = parsedSteps.data as UpdateStep[];
+  }
+  const samplesPerSecond = parseSamples(values["samples-per-second"], 4);
+  const strict = Boolean(values.strict);
+  const result = await applyUpdateTransaction(loaded.raw, steps, {
+    sceneDir: loaded.sceneDir,
+    checkAssets: true,
+    ...(strict
+      ? {
+          checkStep: async (scene: Scene) => {
+            const runtime = await checkScene(scene, loaded.sceneDir, {
+              strict: true,
+              samplesPerSecond,
+            });
+            return { ok: runtime.ok, issues: runtime.warnings };
+          },
+        }
+      : {}),
+  });
+  const outputPath = values.output !== undefined ? path.resolve(values.output) : path.resolve(file);
+  let written: string | undefined;
+  if (result.ok && !values["dry-run"]) {
+    await mkdir(path.dirname(outputPath), { recursive: true });
+    atomicWriteFile(outputPath, `${JSON.stringify(result.scene, null, 2)}\n`);
+    written = outputPath;
+  }
+  if (json) {
+    printJson({
+      ok: result.ok,
+      phase: "patch",
+      file: loaded.file,
+      output: outputPath,
+      written: written ?? null,
+      dryRun: Boolean(values["dry-run"]),
+      rolledBack: result.rolledBack,
+      appliedSteps: result.appliedSteps,
+      ...(result.failedStep !== undefined ? { failedStep: result.failedStep } : {}),
+      issues: result.issues,
+      transcript: result.transcript,
+      transcriptSha256: result.transcriptSha256,
+      scene: result.scene,
+    });
+  } else {
+    if (result.ok) {
+      console.log(
+        `Patch applied: ${result.appliedSteps} step${result.appliedSteps === 1 ? "" : "s"}${values["dry-run"] ? " (dry run)" : ""}.`,
+      );
+      if (written) console.log(`Wrote: ${written}`);
+      console.log(`before: ${result.transcript.beforeSha256}`);
+      console.log(`after:  ${result.transcript.afterSha256}`);
+    } else {
+      console.log(`Patch failed${result.rolledBack ? " and rolled back" : ""} at step ${(result.failedStep ?? 0) + 1}:`);
+      for (const issue of result.issues) console.log(formatRuntimeIssue(issue));
+    }
+  }
+  return result.ok ? 0 : 1;
+}
+
+async function commandFix(
+  rest: string[],
+  values: {
+    json?: boolean;
+    "dry-run"?: boolean;
+    output?: string;
+    expect?: string;
+    "max-rounds"?: string;
+  },
+): Promise<number> {
+  const file = scenePathFrom(rest, "fix");
+  const json = Boolean(values.json);
+  const loaded = loadSceneFile(file, { checkAssets: true });
+  if (loaded.raw === undefined) {
+    printValidationFailure(loaded, json);
+    return 1;
+  }
+  const expectations = values.expect !== undefined ? await readJsonFile(values.expect, "Expectations") : undefined;
+  const maxSteps = values["max-rounds"] !== undefined ? parseInteger(values["max-rounds"], "--max-rounds") : undefined;
+  const result = fixDocuments(loaded.raw, {
+    sceneDir: loaded.sceneDir,
+    checkAssets: true,
+    ...(expectations !== undefined ? { expectations } : {}),
+    ...(maxSteps !== undefined ? { maxSteps } : {}),
+  });
+  const outputPath = values.output !== undefined ? path.resolve(values.output) : undefined;
+  let written: string | undefined;
+  if (result.ok && result.sceneChanged && outputPath !== undefined && !values["dry-run"]) {
+    await mkdir(path.dirname(outputPath), { recursive: true });
+    atomicWriteFile(outputPath, `${JSON.stringify(result.scene, null, 2)}\n`);
+    written = outputPath;
+  }
+  if (json) {
+    printJson({
+      ...result,
+      phase: "fix",
+      file: loaded.file,
+      ...(outputPath !== undefined ? { output: outputPath } : {}),
+      written: written ?? null,
+      dryRun: Boolean(values["dry-run"]),
+    });
+  } else {
+    if (result.applied.length === 0) console.log("No automatic fixes available.");
+    else console.log(`Applied ${result.applied.length} automatic fix${result.applied.length === 1 ? "" : "es"}:`);
+    for (const step of result.applied) {
+      console.log(`  ${step.step}. [${step.code}] ${step.document}${step.path ? ` ${step.path}` : ""}`);
+    }
+    const errors = result.remainingIssues.filter((issue) => issue.severity === "error").length;
+    const warnings = result.remainingIssues.length - errors;
+    if (result.ok) console.log("Fix passed: 0 errors remaining.");
+    else {
+      console.log(`Fix incomplete: ${errors} error${errors === 1 ? "" : "s"}, ${warnings} warning${warnings === 1 ? "" : "s"} remaining.`);
+      for (const issue of result.remainingIssues.slice(0, 20)) console.log(formatRuntimeIssue(issue));
+    }
+    if (written) console.log(`Wrote: ${written}`);
+    else if (!result.sceneChanged) console.log("Scene unchanged.");
+    else if (result.ok && outputPath === undefined) console.log("Pass --output <file> to write the fixed scene.");
+    else if (values["dry-run"]) console.log("Dry run: no files written.");
+  }
+  return result.ok ? 0 : 1;
+}
+
+function makeExportProgressPrinter(enabled: boolean): (progress: ExportProgress) => void {
+  return (progress) => {
+    if (!enabled) return;
+    if (progress.phase === "done") {
+      process.stderr.write(`Preset ${progress.preset}: done\n`);
+    } else if (progress.phase === "render") {
+      const frame = progress.frame ?? 0;
+      const total = progress.totalFrames ?? 1;
+      if (frame === 1 || frame === total || frame % Math.max(1, Math.ceil(total / 10)) === 0) {
+        process.stderr.write(`Preset ${progress.preset}: frame ${frame}/${total}\n`);
+      }
+    } else {
+      process.stderr.write(`Preset ${progress.preset}: ${progress.phase}\n`);
+    }
+  };
+}
+
+async function commandExport(
+  rest: string[],
+  values: {
+    json?: boolean;
+    strict?: boolean;
+    out?: string;
+    output?: string;
+    mode?: string;
+    time?: string;
+    "samples-per-second"?: string;
+  },
+): Promise<number> {
+  const file = scenePathFrom(rest, "export");
+  const outputDir = values.out ?? values.output;
+  if (outputDir === undefined || outputDir.trim() === "") {
+    throw new UsageError("--out <dir> is required for this command");
+  }
+  const modeRaw = values.mode ?? "stills";
+  if (modeRaw !== "stills" && modeRaw !== "videos") {
+    throw new UsageError("--mode must be stills or videos");
+  }
+  const mode: "stills" | "videos" = modeRaw;
+  const time = parseTime(values.time);
+  const strict = Boolean(values.strict);
+  const samplesPerSecond = parseSamples(values["samples-per-second"], 4);
+  const json = Boolean(values.json);
+  const loaded = loadSceneFile(file, { checkAssets: true });
+  if (!loaded.ok || !loaded.scene) {
+    printValidationFailure(loaded, json);
+    return 1;
+  }
+  const result = await exportScene(loaded.scene, loaded.sceneDir, {
+    outputDir: path.resolve(outputDir),
+    mode,
+    strict,
+    samplesPerSecond,
+    ...(time !== undefined ? { time } : {}),
+    onProgress: makeExportProgressPrinter(!json),
+  });
+  if (json) {
+    printJson({ ...result, file: loaded.file });
+  } else {
+    for (const issue of result.check.warnings) console.error(formatRuntimeIssue(issue));
+    console.log(`Export: ${result.outputDir} (${result.mode}, ${result.presets.length} preset${result.presets.length === 1 ? "" : "s"})`);
+    for (const preset of result.presets) {
+      console.log(
+        `  ${preset.id} [${preset.kind}] ${preset.width}x${preset.height}${preset.kind === "video" ? ` @ ${preset.fps} fps` : ""}: ${preset.output}`,
+      );
+      console.log(`    bytes: ${formatBytes(preset.bytes)}, sha256: ${preset.sha256}`);
+      console.log(`    report: ${preset.report}`);
+      if (preset.proof) console.log(`    proof: ${preset.proof} (sha256: ${preset.proofSha256})`);
+    }
+    if (result.captions) {
+      console.log(`Captions: ${result.captions.srt}`);
+      console.log(`          ${result.captions.vtt}`);
+    }
+    console.log(`Manifest: ${result.manifest}`);
+    console.log(`  sha256: ${result.manifestSha256}`);
+    console.log(
+      `Checks: ${result.check.samples} samples, ${result.check.warnings.length} warning${result.check.warnings.length === 1 ? "" : "s"}${strict ? " (strict)" : ""}`,
+    );
+  }
+  return result.ok ? 0 : 1;
+}
+
+async function commandCaptions(
+  rest: string[],
+  values: { json?: boolean; output?: string; from?: string },
+): Promise<number> {
+  const file = scenePathFrom(rest, "captions");
+  const output = requireOutput(values);
+  const outExt = path.extname(output).toLowerCase();
+  const json = Boolean(values.json);
+  const loaded = loadSceneFile(file, { checkAssets: true });
+  if (loaded.raw === undefined) {
+    printValidationFailure(loaded, json);
+    return 1;
+  }
+  if (values.from !== undefined) {
+    if (outExt !== ".json") {
+      throw new UsageError("--output must end with .json when importing captions with --from");
+    }
+    const sourceExt = path.extname(values.from).toLowerCase();
+    if (sourceExt !== ".srt" && sourceExt !== ".vtt") {
+      throw new UsageError("--from must point to a .srt or .vtt file");
+    }
+    const text = await readFile(path.resolve(values.from), "utf8");
+    const parsed = parseCaptionFile(text, sourceExt === ".vtt" ? "vtt" : "srt");
+    const imported = cuesToCaptions(parsed);
+    if (imported.length === 0) throw new Error("Caption file contains no cues");
+    const raw = loaded.raw as Record<string, unknown>;
+    const candidate = { ...raw, captions: imported };
+    const validated = validateScene(candidate, { sceneDir: loaded.sceneDir, checkAssets: true });
+    if (!validated.ok || !validated.scene) {
+      if (json) {
+        printJson({ ok: false, phase: "captions", file: loaded.file, issues: validated.issues });
+      } else {
+        printStaticIssues(validated.issues, "Invalid captions");
+      }
+      return 1;
+    }
+    const absolute = path.resolve(output);
+    await mkdir(path.dirname(absolute), { recursive: true });
+    const content = `${JSON.stringify(validated.scene, null, 2)}\n`;
+    await writeFile(absolute, content, "utf8");
+    const result = {
+      ok: true,
+      phase: "captions-import",
+      file: loaded.file,
+      from: path.resolve(values.from),
+      output: absolute,
+      format: sourceExt.slice(1),
+      cues: imported.length,
+      sha256: await hashFileSha256(absolute),
+    };
+    if (json) printJson(result);
+    else {
+      console.log(`Imported ${result.cues} cue${result.cues === 1 ? "" : "s"} from ${result.from}`);
+      console.log(`Scene: ${result.output}`);
+    }
+    return 0;
+  }
+  if (!loaded.ok || !loaded.scene) {
+    printValidationFailure(loaded, json);
+    return 1;
+  }
+  if (outExt !== ".srt" && outExt !== ".vtt") {
+    throw new UsageError("--output must end with .srt or .vtt");
+  }
+  const captions = loaded.scene.captions;
+  if (captions.length === 0) {
+    throw new Error("Scene has no captions; add captions or import an SRT/VTT file with --from.");
+  }
+  const absolute = path.resolve(output);
+  await mkdir(path.dirname(absolute), { recursive: true });
+  const content = outExt === ".srt" ? toSrt(captions) : toVtt(captions);
+  await writeFile(absolute, content, "utf8");
+  const bytes = Buffer.byteLength(content, "utf8");
+  const result = {
+    ok: true,
+    output: absolute,
+    format: outExt.slice(1),
+    cues: captions.length,
+    bytes,
+    sha256: await hashFileSha256(absolute),
+  };
+  if (json) printJson(result);
+  else {
+    console.log(`Captions: ${result.output}`);
+    console.log(`  ${result.cues} cue${result.cues === 1 ? "" : "s"}, ${formatBytes(result.bytes)}, sha256: ${result.sha256}`);
+  }
+  return 0;
+}
+
+async function commandVerifyArtifact(
+  rest: string[],
+  values: { json?: boolean },
+): Promise<number> {
+  if (rest.length !== 1) throw new UsageError('"verify-artifact" expects exactly one manifest file path');
+  const result = verifyArtifactManifest(rest[0]!);
+  if (values.json) {
+    printJson(result);
+  } else if (result.ok) {
+    console.log(`Artifact manifest valid: ${result.manifestPath}`);
+    console.log(`  ${result.checkedSubjects} subject${result.checkedSubjects === 1 ? "" : "s"} verified.`);
+  } else {
+    console.log(`Artifact manifest invalid: ${result.manifestPath}`);
+    for (const issue of result.issues) {
+      console.log(`${issue.severity.toUpperCase()} [${issue.code}]${issue.subject ? ` (${issue.subject})` : ""}: ${issue.message}`);
+    }
+  }
+  return result.ok ? 0 : 1;
+}
+
 async function commandPreview(
   rest: string[],
   values: { json?: boolean; port?: string },
@@ -439,14 +948,21 @@ async function dispatch(
   values: {
     json?: boolean;
     strict?: boolean;
+    trace?: boolean;
     "keep-frames"?: boolean;
     output?: string;
     out?: string;
+    expect?: string;
     time?: string;
     width?: string;
     height?: string;
     "samples-per-second"?: string;
     port?: string;
+    patch?: string;
+    "dry-run"?: boolean;
+    "max-rounds"?: string;
+    mode?: string;
+    from?: string;
   },
 ): Promise<number> {
   switch (command) {
@@ -454,10 +970,22 @@ async function dispatch(
       return commandValidate(rest, values);
     case "check":
       return commandCheck(rest, values);
+    case "verify":
+      return commandVerify(rest, values);
     case "still":
       return commandStill(rest, values);
     case "render":
       return commandRender(rest, values);
+    case "export":
+      return commandExport(rest, values);
+    case "patch":
+      return commandPatch(rest, values);
+    case "fix":
+      return commandFix(rest, values);
+    case "captions":
+      return commandCaptions(rest, values);
+    case "verify-artifact":
+      return commandVerifyArtifact(rest, values);
     case "preview":
       return commandPreview(rest, values);
     case "schema":
@@ -477,14 +1005,21 @@ async function main(argv: string[]): Promise<number> {
     version?: boolean;
     json?: boolean;
     strict?: boolean;
+    trace?: boolean;
     "keep-frames"?: boolean;
     output?: string;
     out?: string;
+    expect?: string;
     time?: string;
     width?: string;
     height?: string;
     "samples-per-second"?: string;
     port?: string;
+    patch?: string;
+    "dry-run"?: boolean;
+    "max-rounds"?: string;
+    mode?: string;
+    from?: string;
   };
   let positionals: string[];
   try {

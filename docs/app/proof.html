@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Proof — SceneProof live demo</title>
-  <meta name="description" content="The proof sheet, render report, and hashes behind SceneProof's 8-second AURA One launch video.">
+  <meta name="description" content="The proof sheet, report, SHA-256 manifest, and in-browser tamper check behind SceneProof's 8-second AURA One launch video.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css?v=7">
+  <link rel="stylesheet" href="app.css?v=8">
 </head>
 <body data-page="proof">
   <header class="app-nav">
@@ -100,8 +100,10 @@
 
         <div class="mini-label">Files</div>
         <div class="proof-files">
+          <a href="../assets/launch.manifest.json" target="_blank" rel="noopener"><span>launch.manifest.json</span><em>manifest ↗</em></a>
           <a href="../assets/launch.report.json" target="_blank" rel="noopener"><span>launch.report.json</span><em>report ↗</em></a>
           <a href="../assets/check.json" target="_blank" rel="noopener"><span>check.json</span><em>runtime check ↗</em></a>
+          <a href="../assets/launch.verify.json" target="_blank" rel="noopener"><span>launch.verify.json</span><em>brief verify ↗</em></a>
           <a href="../assets/launch.proof.png" target="_blank" rel="noopener"><span>launch.proof.png</span><em>proof sheet ↗</em></a>
           <a href="../assets/launch.mp4" target="_blank" rel="noopener"><span>launch.mp4</span><em>video ↗</em></a>
         </div>
@@ -112,6 +114,22 @@
         </div>
       </aside>
     </div>
+
+    <section class="panel manifest-panel" aria-labelledby="manifest-title">
+      <div class="panel-head">
+        <h2 id="manifest-title">Verify the manifest in your browser</h2>
+        <span class="badge" id="manifest-badge">Hashing…</span>
+      </div>
+      <div class="panel-body">
+        <p class="manifest-intro">Every file is downloaded from this repo and hashed with SHA-256 in your browser. Expected sizes and hashes come from <code>launch.manifest.json</code> — the same manifest that <code>sceneproof verify-artifact</code> checks on disk. Change one byte and the proof breaks.</p>
+        <div class="manifest-actions">
+          <button class="btn-app" type="button" id="tamper-button" aria-pressed="false">Simulate 1-byte tamper</button>
+          <span class="manifest-note" id="tamper-note" role="status" aria-live="polite">Nothing is uploaded and no file is changed.</span>
+        </div>
+        <div class="verify-table" id="verify-table" role="region" aria-label="Manifest subject verification" aria-busy="true">Hashing files…</div>
+        <div class="tamper-result" id="tamper-result" hidden></div>
+      </div>
+    </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

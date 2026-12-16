@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SceneProof — Agent-native 3D, with proof</title>
-  <meta name="description" content="SceneProof turns a strict JSON scene into a verified PNG still or H.264 MP4, with browser checks, a six-frame proof sheet, and an MCP server for agents. Explore the real product in this live demo.">
+  <meta name="description" content="SceneProof turns a strict JSON scene into a verified PNG still or H.264 MP4, with browser checks, captions, export presets, transactional JSON Patch, verifiable manifests, and a twelve-tool MCP server for agents. Explore the real product in this live demo.">
   <meta property="og:title" content="SceneProof — Agent-native 3D, with proof">
   <meta property="og:description" content="Strict scenes, browser checks, deterministic renders, and a proof sheet for every video. Explore the real product live.">
   <meta property="og:type" content="website">
@@ -50,7 +50,7 @@
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Agent-native 3D · verified output</div>
         <h1>Scenes in.<br><span class="gradient-text">Proof out.</span></h1>
-        <p class="hero-lede">SceneProof turns one strict JSON file into a verified still or MP4. The scene is checked in a real browser, rendered with software WebGL, and shipped with a six-frame proof sheet and a machine-readable report. <strong>Every page below is the actual product</strong>, running in your browser.</p>
+        <p class="hero-lede">SceneProof turns one strict JSON file into a verified still, MP4, or multi-format export. The scene is checked in a real browser, rendered with software WebGL, and shipped with captions, a six-frame proof sheet, a report, and a verifiable hash manifest. <strong>Every page below is the actual product</strong>, running in your browser.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#demo">Launch the live demo <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="https://github.com/M0-AR/sceneproof" target="_blank" rel="noopener">View on GitHub</a>
@@ -59,7 +59,8 @@
           <li>Strict versioned schema</li>
           <li>33-sample browser check</li>
           <li>0 runtime warnings</li>
-          <li>SHA-256 provenance</li>
+          <li>8/8 brief expectations</li>
+          <li>Verifiable SHA-256 manifests</li>
         </ul>
       </div>
 
@@ -115,9 +116,9 @@
 
         <div class="demo-tabs" role="tablist" aria-label="Live product pages">
           <button class="demo-tab" id="demo-tab-studio" role="tab" aria-selected="true" aria-controls="demo-panel" tabindex="0" data-page="studio" data-src="app/studio.html" data-poster="assets/posters/studio.png" data-caption="Move the playhead, switch shots, inspect the graph, and export the live frame."><span class="tab-dot" aria-hidden="true"></span>Studio</button>
-          <button class="demo-tab" id="demo-tab-timeline" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="timeline" data-src="app/timeline.html" data-poster="assets/posters/timeline.png" data-caption="Scrub all 13 tracks and 44 keys from the shipped eight-second scene."><span class="tab-dot" aria-hidden="true"></span>Timeline</button>
-          <button class="demo-tab" id="demo-tab-check" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="check" data-src="app/check.html" data-poster="assets/posters/check.png" data-caption="Run the real 33-sample strict check: safe margins, collisions, zero warnings."><span class="tab-dot" aria-hidden="true"></span>Check</button>
-          <button class="demo-tab" id="demo-tab-proof" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="proof" data-src="app/proof.html" data-poster="assets/posters/proof.png" data-caption="Crop the six-frame proof sheet, play the MP4, and compare real SHA-256 hashes."><span class="tab-dot" aria-hidden="true"></span>Proof</button>
+          <button class="demo-tab" id="demo-tab-timeline" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="timeline" data-src="app/timeline.html" data-poster="assets/posters/timeline.png" data-caption="Scrub 13 tracks and 44 keys, then jump to any of the eight verified brief expectations."><span class="tab-dot" aria-hidden="true"></span>Timeline</button>
+          <button class="demo-tab" id="demo-tab-check" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="check" data-src="app/check.html" data-poster="assets/posters/check.png" data-caption="Replay 33 strict samples, then mount the real runtime and probe a frame against all 11 warning rules."><span class="tab-dot" aria-hidden="true"></span>Check</button>
+          <button class="demo-tab" id="demo-tab-proof" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="proof" data-src="app/proof.html" data-poster="assets/posters/proof.png" data-caption="Compare real SHA-256 hashes in the browser, verify all six manifest subjects, and tamper a byte to watch it fail."><span class="tab-dot" aria-hidden="true"></span>Proof</button>
           <button class="demo-tab" id="demo-tab-mcp" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="mcp" data-src="app/mcp.html" data-poster="assets/posters/mcp.png" data-caption="Replay a captured MCP session and view the still it actually rendered."><span class="tab-dot" aria-hidden="true"></span>MCP</button>
           <button class="demo-tab" id="demo-tab-lab" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="lab" data-src="app/neural-lab.html" data-poster="assets/posters/neural-lab.png" data-caption="Answer a question and a real Three.js network grows with the concepts you learn."><span class="tab-dot" aria-hidden="true"></span>3D Lab</button>
           <button class="demo-tab" id="demo-tab-quiz" role="tab" aria-selected="false" aria-controls="demo-panel" tabindex="-1" data-page="quiz" data-src="app/quiz.html" data-poster="assets/posters/quiz.png" data-caption="Eight questions from beginner to pro, with an explanation after every answer."><span class="tab-dot" aria-hidden="true"></span>Quiz</button>
@@ -164,7 +165,7 @@
     <section class="section wrap" id="product">
       <div class="section-head reveal">
         <div class="kicker">The product</div>
-        <h2 class="section-title">One scene. <span class="soft">Five guarantees.</span></h2>
+        <h2 class="section-title">One scene. <span class="soft">Nine guarantees.</span></h2>
         <p class="section-lede">SceneProof is deliberately smaller than a motion-design suite. It does one job end to end: turn an inspectable scene into output you can verify.</p>
       </div>
 
@@ -174,52 +175,66 @@
             <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div>
             <span class="card-tag">Schema <b>strict</b></span>
             <h3>One versioned JSON contract</h3>
-            <p>Canvas, frame rate, duration, camera, materials, entities, overlays, and tracks. Unknown fields fail validation. There is no arbitrary scene JavaScript to audit or execute.</p>
+            <p>Canvas, camera, materials, entities, overlays, tracks, captions, and export presets. Unknown fields fail validation. There is no arbitrary scene JavaScript to audit or execute.</p>
           </div>
         </article>
         <article class="card card-5 reveal">
           <div class="card-pad">
             <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
-            <span class="card-tag">Runtime check <b>33 samples</b></span>
+            <span class="card-tag">Runtime check <b>11 warning types</b></span>
             <h3>See problems before pixels</h3>
-            <p>The scene mounts in headless Chromium and is sampled across the timeline. Off-screen entities, unsafe overlays, and collisions are reported with frames and time ranges.</p>
+            <p>The scene mounts in headless Chromium and is sampled across the timeline. Eleven warning rules cover off-screen entities, unsafe overlays, clipped captions, contrast, collisions, and safe areas. Replay the captured 33-sample pass or probe the live runtime on the Check page.</p>
           </div>
         </article>
         <article class="card card-4 reveal">
           <div class="card-pad">
-            <span class="card-tag">Still <b>PNG</b></span>
-            <h3>Same frame twice</h3>
-            <p>Software WebGL through SwiftShader, explicit even dimensions, and no GPU requirement. One time value in, one PNG out.</p>
+            <span class="card-tag">Stills &amp; video <b>PNG + H.264</b></span>
+            <h3>One timeline, every output</h3>
+            <p>Render one deterministic PNG still, a full H.264 MP4, or square, vertical, and custom export presets with per-format safe areas.</p>
           </div>
         </article>
         <article class="card card-4 reveal">
           <div class="card-pad">
-            <span class="card-tag">Video <b>H.264</b></span>
-            <h3>Plays everywhere</h3>
-            <p>Frames are rendered from the timeline and encoded with FFmpeg: libx264, yuv420p, +faststart, no audio.</p>
+            <span class="card-tag">Encoding <b>Local FFmpeg</b></span>
+            <h3>Software WebGL, local encode</h3>
+            <p>SwiftShader renders in Chromium with no GPU requirement. FFmpeg encodes libx264, yuv420p, +faststart, with no audio.</p>
           </div>
         </article>
         <article class="card card-4 reveal">
           <div class="card-pad">
-            <span class="card-tag">Proof <b>SHA-256</b></span>
-            <h3>Six frames and a report</h3>
-            <p>Every video ships with a proof sheet and JSON report covering the environment, checks, hashes, and output metadata.</p>
+            <span class="card-tag">Proof <b>SHA-256 + manifest</b></span>
+            <h3>Six frames, report, manifest</h3>
+            <p>Every render ships with a proof sheet, JSON report, and hash manifest covering environment, checks, sizes, and output metadata. Verify all six subjects in the browser and tamper a byte to watch the hash fail.</p>
           </div>
         </article>
         <article class="card card-6 reveal">
           <div class="card-pad">
             <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v12H5z"/><path d="M8 10l2 2-2 2M12 14h4"/></svg></div>
-            <span class="card-tag">CLI <b>four commands</b></span>
-            <h3>Validate, check, still, render</h3>
-            <p>Every command takes a scene path and supports JSON output. <code>--strict</code> turns runtime warnings into a failure before frames are written.</p>
+            <span class="card-tag">CLI <b>full workflow</b></span>
+            <h3>Validate, verify, patch, export, prove</h3>
+            <p>Thirteen commands cover validation, checks, brief verification, renders, patch/fix, captions, export presets, and manifest checks. <code>--strict</code> turns runtime warnings into a failure before frames are written.</p>
           </div>
         </article>
         <article class="card card-6 reveal">
           <div class="card-pad">
             <div class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div>
-            <span class="card-tag">MCP <b>stdio server</b></span>
+            <span class="card-tag">MCP <b>12 tools</b></span>
             <h3>An agent can drive it</h3>
-            <p>Exposes <code>get_schema</code>, <code>validate_scene</code>, <code>check_scene</code>, <code>render_still</code>, and <code>render_video</code> over the Model Context Protocol.</p>
+            <p>Twelve tools cover schema, validation, checks, brief verification, stills, video, transactional patch/fix, export presets, captions, and artifact manifests over the Model Context Protocol.</p>
+          </div>
+        </article>
+        <article class="card card-6 reveal">
+          <div class="card-pad">
+            <span class="card-tag">Edits <b>transactional JSON Patch</b></span>
+            <h3>Never lose the last good scene</h3>
+            <p>RFC 6902 patches or labeled update steps validate after every step, roll back on failure, and emit a hashed transcript. Structured fixes apply suggested repairs in a bounded loop.</p>
+          </div>
+        </article>
+        <article class="card card-6 reveal">
+          <div class="card-pad">
+            <span class="card-tag">Captions <b>SRT + VTT</b></span>
+            <h3>Readable subtitles, burned in or sidecar</h3>
+            <p>Timed cues wrap under line, duration, and reading-speed limits. Videos burn active cues into pixels; exports write SRT or VTT; import parses subtitle files back into scenes.</p>
           </div>
         </article>
       </div>
@@ -247,19 +262,19 @@
         <div class="workflow-step">
           <span class="step-num">03</span>
           <h3>Check</h3>
-          <p>The scene mounts in headless Chromium and is sampled for visibility, safe margins, and collisions.</p>
+          <p>The scene mounts in headless Chromium and is sampled for visibility, contrast, safe margins, caption clipping, collisions, and brief expectations: 11 warning rules plus 8 explicit checks.</p>
           <span class="step-tag">33 samples</span>
         </div>
         <div class="workflow-step">
           <span class="step-num">04</span>
           <h3>Render</h3>
-          <p>PNG stills or an H.264 MP4 are produced frame by frame from the same timeline.</p>
+          <p>PNG stills, H.264 MP4, or multi-preset exports are produced from the same timeline, with captions and safe areas.</p>
           <span class="step-tag">H.264</span>
         </div>
         <div class="workflow-step">
           <span class="step-num">05</span>
           <h3>Prove</h3>
-          <p>A six-frame sheet and JSON report record the environment, checks, and output hashes.</p>
+          <p>A six-frame sheet, JSON report, and verifiable manifest record the environment, checks, files, and SHA-256 hashes. The proof page recomputes every hash in your browser.</p>
           <span class="step-tag">SHA-256</span>
         </div>
       </div>
@@ -286,7 +301,7 @@
         </div>
         <div class="proof-panel card">
           <h3>Six frames, one report</h3>
-          <p>The proof sheet samples the render at six points, so a bad frame cannot hide behind a good poster.</p>
+          <p>The proof sheet samples the render at six points, so a bad frame cannot hide behind a good poster. The manifest pins every output size and hash for later rechecks.</p>
           <div class="proof-image">
             <img src="assets/launch.proof.png" alt="Six-frame proof sheet from the AURA One render, sampled at 0, 1.6, 3.2, 4.8, 6.4, and 8 seconds" width="1920" height="720" loading="lazy">
           </div>
@@ -301,6 +316,15 @@
               <code title="cabc827cc6c1329c90a4f1e95dd10963f7d9980ba710b8627d3e7f816c50eba8">cabc827cc6c1329c90a4f1e95d…</code>
               <span>6 frames</span>
             </div>
+            <div class="hash-line">
+              <span>scene</span>
+              <code title="ba785f2c86e43e63edc7640e283f8d04e71dbbb7fcf9077a8162062e24698f07">ba785f2c86e43e63edc7640e2…</code>
+              <span>6 subjects</span>
+            </div>
+          </div>
+          <div class="proof-actions">
+            <a class="btn btn-ghost btn-small" href="app/proof.html">Verify in browser</a>
+            <a class="btn btn-ghost btn-small" href="app/check.html">Probe the live runtime</a>
           </div>
         </div>
       </div>
@@ -353,25 +377,25 @@
         <a class="page-card" href="app/timeline.html">
           <span class="num">02</span>
           <h3>Timeline</h3>
-          <p>All 13 tracks and 44 keys, with per-property curves and a live playhead.</p>
+          <p>All 13 tracks, 44 keys, per-property curves, and 8/8 verified brief expectations.</p>
           <span class="go">Open page →</span>
         </a>
         <a class="page-card" href="app/check.html">
           <span class="num">03</span>
           <h3>Check</h3>
-          <p>33 runtime samples, safe margins, and collision findings on the checked frame.</p>
+          <p>Replay 33 strict samples, inspect all 11 warning rules, and probe the live runtime.</p>
           <span class="go">Open page →</span>
         </a>
         <a class="page-card" href="app/proof.html">
           <span class="num">04</span>
           <h3>Proof</h3>
-          <p>Crop the six-frame sheet, play the MP4, and compare the report hashes.</p>
+          <p>Verify six manifest subjects in the browser, play the MP4, and tamper a byte to watch it fail.</p>
           <span class="go">Open page →</span>
         </a>
         <a class="page-card" href="app/mcp.html">
           <span class="num">05</span>
           <h3>MCP</h3>
-          <p>A captured agent session, five tools, and the still that was actually rendered.</p>
+          <p>A captured agent session, twelve tools, and the still that was actually rendered.</p>
           <span class="go">Open page →</span>
         </a>
         <a class="page-card" href="app/neural-lab.html">
@@ -407,7 +431,15 @@
           </details>
           <details>
             <summary>Can an agent use SceneProof?</summary>
-            <p>Yes. <code>sceneproof mcp</code> starts a stdio server with five tools: schema discovery, validation, browser checking, stills, and video. The <a href="app/mcp.html">MCP page</a> replays a real session.</p>
+            <p>Yes. <code>sceneproof mcp</code> starts a stdio server with twelve tools covering schema discovery, validation, browser checking, brief verification, stills, video, transactional patch/fix, export presets, captions, and manifest verification. The <a href="app/mcp.html">MCP page</a> replays a real session.</p>
+          </details>
+          <details>
+            <summary>Can it make square or vertical versions and subtitles?</summary>
+            <p>Yes. Scenes can define up to 12 export presets with their own dimensions, frame rate, and safe areas, and up to 500 timed captions. Videos burn active captions in; exports also write SRT and VTT sidecars and a manifest for every preset.</p>
+          </details>
+          <details>
+            <summary>Can an agent safely edit a scene?</summary>
+            <p>Yes. <code>patch</code> applies RFC 6902 JSON Patch operations or labeled update steps, validates each step, and rolls back on any failure. <code>fix</code> applies structured suggested repairs in a bounded loop and writes only a valid, changed scene.</p>
           </details>
           <details>
             <summary>Is it on npm?</summary>
@@ -415,7 +447,7 @@
           </details>
           <details>
             <summary>What does strict mode change?</summary>
-            <p>Any runtime warning becomes a failure before a single frame is rendered. That is why <code>render --strict</code> is the documented default for release work.</p>
+            <p>Any of the eleven runtime warnings becomes a failure before a single frame is rendered. That is why <code>render --strict</code> is the documented default for release work.</p>
           </details>
           <details>
             <summary>Why JSON instead of scene code?</summary>

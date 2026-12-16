@@ -435,6 +435,65 @@ export const TrackSchema = z.strictObject({
 export type Keyframe = z.infer<typeof KeyframeSchema>;
 export type Track = z.infer<typeof TrackSchema>;
 
+export const DEFAULT_SAFE_AREA = {
+  top: 0.05,
+  right: 0.05,
+  bottom: 0.05,
+  left: 0.05,
+  entityIds: [] as string[],
+};
+
+export const SafeAreaSchema = z.strictObject({
+  top: z.number().min(0).max(0.45).default(0.05),
+  right: z.number().min(0).max(0.45).default(0.05),
+  bottom: z.number().min(0).max(0.45).default(0.05),
+  left: z.number().min(0).max(0.45).default(0.05),
+  entityIds: z.array(IdSchema).max(500).default([]),
+});
+
+export type SafeArea = z.infer<typeof SafeAreaSchema>;
+
+export const ExportPresetSchema = z.strictObject({
+  id: IdSchema,
+  width: z.int().min(16).max(4096),
+  height: z.int().min(16).max(4096),
+  fps: z.int().min(1).max(120).optional(),
+  safeArea: SafeAreaSchema.default(DEFAULT_SAFE_AREA),
+});
+
+export type ExportPreset = z.infer<typeof ExportPresetSchema>;
+
+export const CAPTION_POSITIONS = ["bottom", "top", "center"] as const;
+export const CAPTION_STYLES = ["minimal", "bold-pop", "boxed", "karaoke"] as const;
+
+export const CaptionWordSchema = z.strictObject({
+  text: z.string().min(1).max(100),
+  start: z.number().min(0),
+  end: z.number().min(0),
+});
+
+export type CaptionWord = z.infer<typeof CaptionWordSchema>;
+
+export const CaptionSchema = z.strictObject({
+  id: IdSchema,
+  start: z.number().min(0),
+  end: z.number().min(0),
+  text: z.string().min(1).max(500),
+  language: z.string().min(2).max(16).optional(),
+  words: z.array(CaptionWordSchema).min(1).max(100).optional(),
+  position: z.enum(CAPTION_POSITIONS).default("bottom"),
+  style: z.enum(CAPTION_STYLES).default("minimal"),
+  color: HexColorSchema.default("#ffffff"),
+  background: HexColorSchema.optional(),
+  maxCharsPerLine: z.int().min(10).max(120).default(42),
+  maxLines: z.int().min(1).max(4).default(2),
+  maxCps: z.number().min(1).max(60).default(17),
+  minDuration: z.number().min(0).max(60).default(1.2),
+  fontSize: z.number().min(12).max(160).default(44),
+});
+
+export type Caption = z.infer<typeof CaptionSchema>;
+
 export const MetaSchema = z
   .strictObject({
     title: z.string().max(200).optional(),
@@ -468,6 +527,8 @@ export const SceneSchema = z.strictObject({
   entities: z.array(EntitySchema).max(500).default([]),
   overlays: z.array(OverlaySchema).max(100).default([]),
   tracks: z.array(TrackSchema).max(1000).default([]),
+  captions: z.array(CaptionSchema).max(500).default([]),
+  exports: z.array(ExportPresetSchema).max(12).default([]),
 });
 
 export type Scene = z.infer<typeof SceneSchema>;

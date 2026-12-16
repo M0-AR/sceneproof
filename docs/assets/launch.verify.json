@@ -1,0 +1,1053 @@
+{
+  "ok": true,
+  "phase": "verify",
+  "file": "examples/launch.json",
+  "expectationsFile": "examples/launch.expect.json",
+  "samples": 33,
+  "passed": 8,
+  "failed": 0,
+  "summary": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "duration": 8,
+    "frames": 240,
+    "entities": 18,
+    "overlays": 4,
+    "tracks": 13,
+    "materials": 10
+  },
+  "results": [
+    {
+      "id": "eyebrow-visible",
+      "type": "visible",
+      "ok": true,
+      "expected": "\"eyebrow\" visible throughout 1.25-6.25s",
+      "actual": "visible at all 21 samples",
+      "trace": [
+        {
+          "t": 1.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 1.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 1.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "headline-before-subtitle",
+      "type": "appearsBefore",
+      "ok": true,
+      "expected": "\"headline\" appears before \"subtitle\"",
+      "actual": "\"headline\" first visible at 0.75s, \"subtitle\" at 1.25s",
+      "trace": [
+        {
+          "t": 0,
+          "first": false,
+          "then": false
+        },
+        {
+          "t": 0.25,
+          "first": false,
+          "then": false
+        },
+        {
+          "t": 0.5,
+          "first": false,
+          "then": false
+        },
+        {
+          "t": 0.75,
+          "first": true,
+          "then": false
+        },
+        {
+          "t": 1,
+          "first": true,
+          "then": false
+        },
+        {
+          "t": 1.25,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 1.5,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 1.75,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 2,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 2.25,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 2.5,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 2.75,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 3,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 3.25,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 3.5,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 3.75,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 4,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 4.25,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 4.5,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 4.75,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 5,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 5.25,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 5.5,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 5.75,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 6,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 6.25,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 6.5,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 6.75,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 7,
+          "first": true,
+          "then": true
+        },
+        {
+          "t": 7.25,
+          "first": false,
+          "then": false
+        },
+        {
+          "t": 7.5,
+          "first": false,
+          "then": false
+        },
+        {
+          "t": 7.75,
+          "first": false,
+          "then": false
+        },
+        {
+          "t": 8,
+          "first": false,
+          "then": false
+        }
+      ]
+    },
+    {
+      "id": "headline-visible",
+      "type": "visible",
+      "ok": true,
+      "expected": "\"headline\" visible throughout 1.5-6.5s",
+      "actual": "visible at all 21 samples",
+      "trace": [
+        {
+          "t": 1.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 1.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "subtitle-visible",
+      "type": "visible",
+      "ok": true,
+      "expected": "\"subtitle\" visible throughout 2-6.5s",
+      "actual": "visible at all 19 samples",
+      "trace": [
+        {
+          "t": 2,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "footer-hidden-early",
+      "type": "hidden",
+      "ok": true,
+      "expected": "\"footer\" hidden throughout 0-4.75s",
+      "actual": "hidden at all 20 samples",
+      "trace": [
+        {
+          "t": 0,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 0.25,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 0.5,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 0.75,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 1,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 1.25,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 1.5,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 1.75,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 2,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 2.25,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 2.5,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 2.75,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 3,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 3.25,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 3.5,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 3.75,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 4,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 4.25,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 4.5,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        },
+        {
+          "t": 4.75,
+          "present": false,
+          "inFrame": false,
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "footer-visible-late",
+      "type": "visible",
+      "ok": true,
+      "expected": "\"footer\" visible throughout 5.75-6.5s",
+      "actual": "visible at all 4 samples",
+      "trace": [
+        {
+          "t": 5.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "aura-rises",
+      "type": "moves",
+      "ok": true,
+      "expected": "\"aura\" moves y by at least 0.06 during 0-4s",
+      "actual": "y changed by 0.07 (0 -> 0.07)",
+      "trace": [
+        {
+          "t": 0,
+          "value": 0
+        },
+        {
+          "t": 0.25,
+          "value": 0.0007
+        },
+        {
+          "t": 0.5,
+          "value": 0.0027
+        },
+        {
+          "t": 0.75,
+          "value": 0.0059
+        },
+        {
+          "t": 1,
+          "value": 0.0103
+        },
+        {
+          "t": 1.25,
+          "value": 0.0156
+        },
+        {
+          "t": 1.5,
+          "value": 0.0216
+        },
+        {
+          "t": 1.75,
+          "value": 0.0282
+        },
+        {
+          "t": 2,
+          "value": 0.035
+        },
+        {
+          "t": 2.25,
+          "value": 0.0418
+        },
+        {
+          "t": 2.5,
+          "value": 0.0484
+        },
+        {
+          "t": 2.75,
+          "value": 0.0544
+        },
+        {
+          "t": 3,
+          "value": 0.0597
+        },
+        {
+          "t": 3.25,
+          "value": 0.0641
+        },
+        {
+          "t": 3.5,
+          "value": 0.0673
+        },
+        {
+          "t": 3.75,
+          "value": 0.0693
+        },
+        {
+          "t": 4,
+          "value": 0.07
+        }
+      ]
+    },
+    {
+      "id": "body-stays-in-frame",
+      "type": "staysInFrame",
+      "ok": true,
+      "expected": "\"body\" in frame whenever present during 0-8s",
+      "actual": "in frame at all 33 present samples",
+      "trace": [
+        {
+          "t": 0,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 0.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 0.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 0.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 1,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 1.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 1.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 1.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 2.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 3.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 4.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 5.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 6.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 7,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 7.25,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 7.5,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 7.75,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        },
+        {
+          "t": 8,
+          "present": true,
+          "inFrame": true,
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "sceneproof": "0.1.0",
+    "node": "v24.15.0",
+    "platform": "linux",
+    "arch": "x64",
+    "playwright": "1.66.0",
+    "browser": "160.0.8195.19",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+    "runtime": {
+      "three": "187",
+      "width": 1280,
+      "height": 720,
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "maxTextureSize": 8192
+    }
+  }
+}

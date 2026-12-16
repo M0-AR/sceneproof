@@ -1,7 +1,7 @@
 {
   "ok": true,
   "phase": "runtime",
-  "file": "/home/md/src/sceneproof/examples/launch.json",
+  "file": "examples/launch.json",
   "strict": true,
   "samples": 33,
   "summary": {

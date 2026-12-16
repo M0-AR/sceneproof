@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "expectations": [
+    { "id": "eyebrow-visible", "type": "visible", "target": "eyebrow", "during": [1.25, 6.25] },
+    { "id": "headline-before-subtitle", "type": "appearsBefore", "first": "headline", "then": "subtitle" },
+    { "id": "headline-visible", "type": "visible", "target": "headline", "during": [1.5, 6.5] },
+    { "id": "subtitle-visible", "type": "visible", "target": "subtitle", "during": [2, 6.5] },
+    { "id": "footer-hidden-early", "type": "hidden", "target": "footer", "during": [0, 4.75] },
+    { "id": "footer-visible-late", "type": "visible", "target": "footer", "during": [5.75, 6.5] },
+    { "id": "aura-rises", "type": "moves", "target": "aura", "axis": "y", "minDelta": 0.06, "during": [0, 4] },
+    { "id": "body-stays-in-frame", "type": "staysInFrame", "target": "body", "during": [0, 8] }
+  ]
+}

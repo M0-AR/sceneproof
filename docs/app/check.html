@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Visibility check — SceneProof live demo</title>
-  <meta name="description" content="Inspect the real SceneProof visibility check for the AURA One launch scene: safe margins, overlay collisions, entity visibility, and frame readability.">
+  <title>Runtime check — SceneProof live demo</title>
+  <meta name="description" content="Inspect the real SceneProof runtime check for the AURA One launch scene: 11 warning types across layout, contrast, captions, safe areas, and entities, plus a live browser probe.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css?v=7">
+  <link rel="stylesheet" href="app.css?v=8">
 </head>
 <body>
   <header class="app-nav">
@@ -24,12 +24,13 @@
   <main class="app-main">
     <div class="app-heading">
       <div>
-        <h1>Visibility check</h1>
-        <p>A real 33-sample runtime pass over the AURA One scene. Safe margins, collisions, clipping, and readability are checked before any frame is rendered.</p>
+        <h1>Runtime check</h1>
+        <p>Eleven warning types protect every frame: overlay layout, contrast, caption legibility, protected entities, and safe areas. Inspect the captured 33-sample pass, then mount the real runtime and probe a frame yourself.</p>
       </div>
       <div class="app-heading-actions">
         <button class="btn-app" type="button" id="toggle-guides" aria-pressed="true">Guides on</button>
-        <button class="btn-app primary" type="button" id="run-check">Run check</button>
+        <button class="btn-app" type="button" id="run-check">Replay 33-sample pass</button>
+        <button class="btn-app primary" type="button" id="live-probe">Probe live runtime</button>
       </div>
     </div>
 
@@ -62,10 +63,31 @@
             <div class="coverage-labels"><span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span></div>
             <div class="section-label">What this pass proves</div>
             <div class="config-grid">
-              <div class="kv"><small>Safe-area samples</small><strong>33 / 33</strong></div>
-              <div class="kv"><small>Overlay collisions</small><strong>0</strong></div>
-              <div class="kv"><small>Offscreen entities</small><strong>0</strong></div>
-              <div class="kv"><small>Strict failures</small><strong>0</strong></div>
+              <div class="kv"><small>Timeline samples</small><strong id="sum-samples">33 / 33</strong></div>
+              <div class="kv"><small>Warning rules</small><strong>11</strong></div>
+              <div class="kv"><small>Warnings found</small><strong id="sum-warnings">0</strong></div>
+              <div class="kv"><small>Strict gate</small><strong>Passed</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel live-probe-panel" aria-labelledby="live-title">
+          <div class="panel-head"><h2 id="live-title">Live runtime probe</h2><span class="badge" id="live-badge">Idle</span></div>
+          <div class="panel-body">
+            <p class="probe-intro">This mounts the real <code>launch.json</code> in your tab, renders 3.20s, and calls <code>handle.check()</code> and <code>handle.probe()</code> on the browser runtime. Nothing is pre-recorded.</p>
+            <div class="live-probe-stage" id="live-stage" hidden>
+              <div id="live-mount"></div>
+              <div class="safe-frame" id="live-safe-frame"></div>
+            </div>
+            <div class="result-box" id="live-result" role="status" aria-live="polite">
+              <strong>Not mounted yet</strong>
+              <p>Click “Probe live runtime” to mount the scene and inspect a real frame at 3.20s.</p>
+            </div>
+            <div class="config-grid" id="live-meta" hidden>
+              <div class="kv"><small>Frame issues</small><strong id="live-issues">—</strong></div>
+              <div class="kv"><small>Overlay probe</small><strong id="live-overlays">—</strong></div>
+              <div class="kv"><small>Entity probe</small><strong id="live-entities">—</strong></div>
+              <div class="kv"><small>Runtime</small><strong id="live-runtime">—</strong></div>
             </div>
           </div>
         </section>
@@ -78,27 +100,27 @@
             <strong>Ready for render</strong>
             <p>All visibility checks passed at 4 samples per second. Strict mode is enabled.</p>
           </div>
-          <div class="section-label">Checks</div>
+          <div class="section-label">Checks · 11 warning rules</div>
           <div class="check-list" id="check-list">
-            <button class="check-item" type="button" data-check="safe" aria-pressed="true">
+            <button class="check-item" type="button" data-check="layout" aria-pressed="true">
               <span class="status-icon">✓</span>
-              <span><strong>Safe margins</strong><small>overlay-safe-area</small></span>
-              <span class="count">4 / 4</span>
+              <span><strong>Overlay layout</strong><small>overlay-offscreen · overlay-safe-area · overlay-clipped · overlay-overlap</small></span>
+              <span class="count" data-count="layout">0 findings</span>
             </button>
-            <button class="check-item" type="button" data-check="overlap" aria-pressed="false">
+            <button class="check-item" type="button" data-check="contrast" aria-pressed="false">
               <span class="status-icon">✓</span>
-              <span><strong>Overlay collisions</strong><small>overlay-overlap</small></span>
-              <span class="count">0</span>
+              <span><strong>Text contrast</strong><small>overlay-contrast</small></span>
+              <span class="count" data-count="contrast">0 findings</span>
             </button>
-            <button class="check-item" type="button" data-check="entity" aria-pressed="false">
+            <button class="check-item" type="button" data-check="captions" aria-pressed="false">
               <span class="status-icon">✓</span>
-              <span><strong>Entity visibility</strong><small>entity-offscreen</small></span>
-              <span class="count">18 / 18</span>
+              <span><strong>Caption legibility</strong><small>caption-offscreen · caption-safe-area · caption-clipped · caption-contrast</small></span>
+              <span class="count" data-count="captions">0 findings</span>
             </button>
-            <button class="check-item" type="button" data-check="read" aria-pressed="false">
+            <button class="check-item" type="button" data-check="entities" aria-pressed="false">
               <span class="status-icon">✓</span>
-              <span><strong>Frame readability</strong><small>proof-sheet coverage</small></span>
-              <span class="count">6 / 6</span>
+              <span><strong>Entity visibility</strong><small>entity-offscreen · entity-safe-area</small></span>
+              <span class="count" data-count="entities">0 findings</span>
             </button>
           </div>
           <div class="section-label">Finding detail</div>
@@ -133,6 +155,7 @@
   </main>
 
   <script src="app.js"></script>
+  <script src="../assets/runtime.js"></script>
   <script type="module" src="check.js"></script>
 </body>
 </html>
